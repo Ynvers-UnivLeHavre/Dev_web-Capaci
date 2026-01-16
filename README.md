@@ -149,9 +149,9 @@ classDiagram
         -isCaptureValide(attacker, target)
     }
 
-    PlateauCapaci "1" --> "*" ArrayPieceCapaci
-    ArrayPieceCapaci "*" --> "*" PieceCapaci
-    ActionCapaci --> PlateauCapaci
+    PlateauCapaci "1" --> "2" ArrayPieceCapaci
+    ArrayPieceCapaci "1" --> "0..12" PieceCapaci
+    ActionCapaci "1" --> "1" PlateauCapaci
 
 ```
 ## Classe `PieceCapaci`
@@ -232,6 +232,49 @@ Il est également essentiel pour le comptage des pièces restantes par type, une
 Similaire à PieceCapaci, elle inclut jsonSerialize() pour permettre la persistance de l'état des collections de pièces.
 
 ---
+
+---
+# Classe PlateauCapaci
+
+## Description
+La classe **`PlateauCapaci`** modélise l’espace de jeu physique et l’état actuel de la grille du jeu **Capaci**.  
+Elle représente le plateau sur lequel les pièces sont placées et déplacées.
+
+---
+
+## Caractéristiques
+
+### Dimensions du plateau
+- **Nombre de lignes :** 6 (constante `NBROWS`)
+- **Nombre de colonnes :** 6 (constante `NBCOLS`)
+- Ces dimensions sont fixes et respectent les règles du jeu Capaci.
+
+### Structure de stockage
+- Attribut interne : `#cases`  
+- Type : tableau d’objets **`ArrayPieceCapaci`**  
+- Chaque élément du tableau représente **une ligne** du plateau contenant des **`PieceCapaci`**.  
+- Permet une gestion flexible du plateau et des vérifications ligne par ligne.
+
+### Accès et manipulation des cases
+- Méthodes principales :  
+  - `getPiece(rowNum, colNum)` : récupère la pièce à la position spécifiée.  
+  - `setPiece(rowNum, colNum, piece)` : place ou retire une pièce à la position spécifiée.  
+- Ces méthodes effectuent **des vérifications des limites du plateau** pour éviter les accès hors tableau.
+
+### Accès par ligne ou colonne
+- Méthodes :  
+  - `getRow(rowNum)` : retourne toutes les pièces d’une ligne spécifique.  
+  - `getCol(colNum)` : retourne toutes les pièces d’une colonne spécifique.  
+- Utile pour :  
+  - les vérifications des règles  
+  - l’affichage du plateau
+
+### Sérialisation JSON
+- Méthode `jsonSerialize()` : convertit l’état complet du plateau en **JSON** pour la sauvegarde et le chargement d’une partie.
+
+---
+
+
 
 
 ## Auteur
