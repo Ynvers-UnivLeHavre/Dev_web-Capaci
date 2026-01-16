@@ -233,7 +233,7 @@ Similaire à PieceCapaci, elle inclut jsonSerialize() pour permettre la persista
 
 ---
 
-# Classe PlateauCapaci
+# Classe `PlateauCapaci`
 
 ## Description
 La classe **`PlateauCapaci`** modélise l’espace de jeu physique et l’état actuel de la grille du jeu **Capaci**.  
@@ -272,7 +272,7 @@ Elle représente le plateau sur lequel les pièces sont placées et déplacées.
 - Méthode `jsonSerialize()` : convertit l’état complet du plateau en **JSON** pour la sauvegarde et le chargement d’une partie.
 
 ---
-# Description de la Classe ActionCapaci
+#  Classe `ActionCapaci`
 
 Cette classe est le **”moteur métier”** du jeu Capaci. Elle encapsule toutes les règles du jeu et la logique de progression de la partie.  
 Contrairement aux autres classes, elle ne stocke pas directement l'état du jeu, mais opère sur une instance de **PlateauCapaci** qui lui est passée.
