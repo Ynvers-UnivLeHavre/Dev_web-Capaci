@@ -233,7 +233,6 @@ Similaire à PieceCapaci, elle inclut jsonSerialize() pour permettre la persista
 
 ---
 
----
 # Classe PlateauCapaci
 
 ## Description
@@ -273,7 +272,39 @@ Elle représente le plateau sur lequel les pièces sont placées et déplacées.
 - Méthode `jsonSerialize()` : convertit l’état complet du plateau en **JSON** pour la sauvegarde et le chargement d’une partie.
 
 ---
+# Description de la Classe ActionCapaci
 
+Cette classe est le **”moteur métier”** du jeu Capaci. Elle encapsule toutes les règles du jeu et la logique de progression de la partie.  
+Contrairement aux autres classes, elle ne stocke pas directement l'état du jeu, mais opère sur une instance de **PlateauCapaci** qui lui est passée.
+
+--- 
+## Dépendance au Plateau
+Le constructeur de `ActionCapaci` prend en paramètre une instance de **PlateauCapaci**.  
+C’est sur ce plateau que toutes les opérations de validation et de mouvement seront effectuées.
+
+---
+
+## Validation des mouvements (`isValideMove`)
+C’est la méthode centrale pour la phase de jeu. Elle est chargée de vérifier toutes les contraintes d’un coup proposé :  
+- Si le déplacement est bien d’une **seule case** (horizontalement, verticalement ou diagonalement).  
+- Si la pièce **ne recule pas vers son camp d’origine**.  
+- Si la case d’arrivée est vide, ou si elle est occupée par une **pièce adverse capturable** selon les règles du Chi-Fou-Mi.  
+
+La méthode interne **`isCaptureValide()`** est utilisée pour la logique **Pierre-Feuille-Ciseaux**.
+
+---
+
+## Exécution des mouvements (`movePiece`)
+Si un mouvement est validé, cette méthode met à jour l'état du **PlateauCapaci** en :  
+- déplaçant la pièce de la position de départ à la position d'arrivée  
+- gérant la capture si nécessaire.
+
+---
+## Conditions de Victoire (`isRowWin`, `isTypeWin`)
+Cette classe contient les méthodes pour vérifier les deux conditions de victoire de Capaci :  
+- **`isRowWin()`** : Détecte si une pièce a atteint la **ligne de fond adverse**.  
+- **`isTypeWin()`** : Vérifie si un joueur a réussi à capturer toutes les pièces **d’un même type** (toutes les Pierres, toutes les Feuilles, ou tous les Ciseaux) chez son adversaire.
+---
 
 
 
