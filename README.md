@@ -144,7 +144,7 @@ classDiagram
         -PlateauCapaci plateau
         +isValideMove(fromR, fromC, toR, toC)
         +movePiece(fromR, fromC, toR, toC)
-        +isRowWin(row)
+        +isRowWin(color)
         +isTypeWin(color)
         -isCaptureValide(attacker, target)
     }
