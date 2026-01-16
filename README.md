@@ -88,6 +88,152 @@ Une capture se fait en se déplaçant sur une case occupée par une pièce adver
 
 ---
 
+# Capaci – Modélisation
+
+## Présentation
+
+Cette partie du projet concerne la **modélisation du jeu Capaci**.  
+Elle définit les classes métiers nécessaires pour représenter les éléments du jeu ainsi que la logique associée, conformément aux règles du jeu.
+
+La modélisation vise à garantir que seules des **instances valides** puissent être créées et manipulées.
+
+---
+
+## Diagramme UML global
+
+```mermaid
+classDiagram
+    class PieceCapaci {
+        +int WHITE
+        +int BLACK
+        +int PIERRE
+        +int FEUILLE
+        +int CISEAUX
+        -int type
+        -int couleur
+        -__construct(type, couleur)
+        +getType()
+        +getCouleur()
+        +toString()
+        +jsonSerialize()
+    }
+
+    class ArrayPieceCapaci {
+        -PieceCapaci[] piecesCapacis
+        +getPieceCapaci(pos)
+        +setPieceCapaci(pos, piece)
+        +addPieceCapaci(piece)
+        +removePieceCapaci(pos)
+        +initPiecesNoires()
+        +initPiecesBlanches()
+        +jsonSerialize()
+    }
+
+    class PlateauCapaci {
+        +int NBROWS
+        +int NBCOLS
+        -ArrayPieceCapaci[] cases
+        +getPiece(row, col)
+        +setPiece(row, col, piece)
+        +getRow(row)
+        +getCol(col)
+        +jsonSerialize()
+    }
+
+    class ActionCapaci {
+        -PlateauCapaci plateau
+        +isValideMove(fromR, fromC, toR, toC)
+        +movePiece(fromR, fromC, toR, toC)
+        +isRowWin(row)
+        +isTypeWin(color)
+        -isCaptureValide(attacker, target)
+    }
+
+    PlateauCapaci "1" --> "*" ArrayPieceCapaci
+    ArrayPieceCapaci "*" --> "*" PieceCapaci
+    ActionCapaci --> PlateauCapaci
+
+```
+## Classe `PieceCapaci`
+
+La classe `PieceCapaci` représente **l’unité fondamentale du jeu Capaci**, c’est-à-dire un **pion individuel**.
+
+Elle est conçue comme un **objet immuable** : une fois créée, une pièce ne peut plus être modifiée.  
+L’intégrité des objets est garantie par un **processus d’instanciation strictement contrôlé**, empêchant toute création invalide.
+
+---
+
+### Attributs
+
+La classe stocke :
+- le **type de la pièce** : Pierre, Feuille ou Ciseaux ;
+- la **couleur du joueur** : Noir ou Blanc.
+
+Ces informations sont représentées sous forme d’entiers, définis par des **constantes internes à la classe**, afin d’assurer une cohérence globale dans l’ensemble du projet.
+
+---
+
+### Encapsulation stricte
+
+Le constructeur `__construct()` est déclaré **privé**.  
+Cette approche empêche toute création directe de pièces depuis l’extérieur de la classe.
+
+Ainsi, il est impossible d’instancier une pièce avec :
+- un type inexistant ;
+- une couleur invalide.
+
+Ce choix de conception garantit que **toutes les instances de `PieceCapaci` sont valides**.
+
+---
+
+### Méthodes de fabrication statiques
+
+La création des pièces se fait exclusivement via des **méthodes statiques publiques**, telles que :
+- `initWhitePierre()`
+- `initWhiteFeuille()`
+- `initWhiteCiseaux()`
+- `initBlackPierre()`
+- `initBlackFeuille()`
+- `initBlackCiseaux()`
+
+Ces méthodes :
+- encapsulent la logique de création ;
+- retournent des objets préconfigurés et cohérents avec les règles du jeu ;
+- constituent les **seuls points d’entrée publics** pour obtenir une instance de `PieceCapaci`.
+
+---
+
+### Sérialisation JSON
+
+La classe implémente l’interface `JsonSerializable` à l’aide de la méthode `jsonSerialize()`.
+
+Cette fonctionnalité permet :
+- de convertir facilement une pièce en format JSON ;
+- de préparer la **sauvegarde de l’état du jeu** dans une base de données lors des étapes suivantes du projet.
+
+---
+## Classe `ArrayPieceCapaci`
+
+Cette classe est un conteneur spécialisé, conçu pour manipuler efficacement des collections de pièces.  
+Elle sert à représenter des ensembles de pièces, tels que l’inventaire complet d’un joueur ou les pièces situées sur une ligne du plateau.
+
+**Implémentation d’Interfaces :**  
+En implémentant ArrayAccess et Countable, cette classe permet d'être manipulée de manière similaire à un tableau PHP natif (accès par indice, comptage des éléments), tout en conservant les avantages de la programmation orientée objet.
+
+**Initialisation des Joueurs :**  
+Elle propose des méthodes statiques comme initPiecesNoires() et initPiecesBlanches().  
+Ces méthodes sont responsables de la génération automatique des 12 pièces de départ pour chaque joueur (4 Pierres, 4 Feuilles, 4 Ciseaux), assurant ainsi une configuration initiale correcte et conforme aux règles.
+
+**Rôle Fonctionnel :**  
+Ce conteneur facilite les opérations telles que l’ajout, le retrait ou la récupération de pièces par leur position.  
+Il est également essentiel pour le comptage des pièces restantes par type, une fonctionnalité cruciale pour la vérification de l’une des conditions de victoire du jeu Capaci.
+
+**Sérialisation JSON :**  
+Similaire à PieceCapaci, elle inclut jsonSerialize() pour permettre la persistance de l'état des collections de pièces.
+
+---
+
+
 ## Auteur
 
 - ADOHO Nathan
