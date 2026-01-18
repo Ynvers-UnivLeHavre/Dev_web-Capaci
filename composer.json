@@ -1,9 +1,7 @@
 {
-    "name": "luzolo/projet_capaci",
+    "name": "projet-web/projet_capaci",
     "autoload": {
-        "psr-4": {
-            "Luzolo\\ProjetCapaci\\": "src/"
-        }
+        "classmap": ["src/"]
     },
     "authors": [
         {
