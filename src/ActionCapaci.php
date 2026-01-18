@@ -97,7 +97,6 @@ class ActionCapaci
      */
     public function isTypeWin(int $color): bool
     {
-        // TODO : compter les pièces restantes par type chez l'adversaire
 		$foundTypes = [
 			PieceCapaci::PIERRE => false,
 			PieceCapaci::CISEAUX =>false,
