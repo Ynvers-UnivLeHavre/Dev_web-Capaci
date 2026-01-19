@@ -19,14 +19,7 @@ Chaque joueur (Blanc et Noir) dispose de **12 pièces** :
 
 ## But du jeu
 
-Un joueur gagne la partie de l’une des deux façons suivantes :
-
-1. **Atteindre la ligne adverse**  
-   Amener l’une de ses pièces sur une case de la dernière ligne du camp adverse.
-
-2. **Élimination**  
-   Capturer toutes les pièces d’un même type chez l’adversaire  
-   (exemple : ses 4 Ciseaux).
+Le but du jeu Capaci est de remporter la partie en éliminant une famille complète de pièces adverses (Pierre, Feuille ou Ciseaux) ou en mettant l’adversaire dans une situation où il ne peut plus effectuer aucun coup valide.
 
 ---
 
@@ -34,7 +27,6 @@ Un joueur gagne la partie de l’une des deux façons suivantes :
 
 - Le jeu se déroule sur une grille de **6×6 cases**.
 - Chaque joueur place ses **12 pièces** sur ses **deux premières lignes** (2 rangées de 6).
-- L’ordre de placement est libre, tant que toutes les cases de départ sont occupées.
 
 ---
 
@@ -44,28 +36,34 @@ Les joueurs jouent à tour de rôle. À son tour, un joueur déplace une seule p
 
 ### Règles de déplacement
 
-- **Distance** : 1 case
-- **Directions autorisées** :
-  - horizontale
-  - verticale
-  - diagonale  
+Chaque pièce (Pierre, Feuille ou Ciseaux) se déplace comme une reine aux échecs :
 
-- **Interdiction du recul** :
-  - Une pièce ne peut jamais revenir vers sa ligne de départ.
-  - Elle peut avancer ou rester sur la même ligne latérale.
-- **Obstacles** :
-  - Impossible de sauter par-dessus une pièce
-  - Impossible d’occuper une case contenant une pièce alliée
+- en avant,
+
+- en arrière,
+
+- sur les côtés,
+
+- en diagonale.
+
+- Les pièces peuvent enjamber librement des pièces alliées ou des pièces ennemies.
+
+- La distance maximale de déplacement d’une pièce dépend de ce qui se trouve sur les côtés de la pièce à déplacer
 
 ---
 
 ## Captures – Système « Chi-Fou-Mi »
+Les prises suivent une logique:
 
-Une capture se fait en se déplaçant sur une case occupée par une pièce adverse, selon la hiérarchie suivante :
+- une **Feuille** peut capturer une **Pierre** adverse,
+- un **Ciseaux** peut capturer une **Feuille** adverse,
+- une **Pierre** peut capturer un **Ciseaux** adverse.
 
-- Pierre capture Ciseaux
-- Ciseaux capturent Feuille
-- Feuille capture Pierre
+Pour capturer une pièce adverse :
+
+- la pièce attaquante doit arriver exactement sur la case occupée par la pièce cible ;
+
+La pièce capturée est retirée définitivement du jeu.
 
 ### Cas particulier
 
@@ -74,18 +72,17 @@ Une capture se fait en se déplaçant sur une case occupée par une pièce adver
 
 ---
 
-## Conditions de victoire (implémentation)
+## Conditions de victoire 
 
-- **Grille** : 6×6, coordonnées de `(0,0)` à `(5,5)`
-- **Mouvement** :
-  - Distance = 1
-  - Variation de ligne ≥ 0 (par rapport au camp du joueur)
-- **Victoire par avancée** :
-  - Joueur Blanc : `Y = 5` (si départ à `Y = 0`)
-  - Joueur Noir : `Y = 0`
-- **Victoire par élimination** :
-  - Nombre de pièces restantes d’un type chez l’adversaire = `0`
+Un joueur gagne la partie lorsque :
 
+- L’adversaire n’a plus aucune pièce d’au moins une des trois familles
+
+(Pierre **ou** Feuille **ou** Ciseaux),
+
+**ou**
+
+- L’adversaire ne peut plus effectuer de déplacement valide.
 ---
 
 # Capaci – Modélisation
