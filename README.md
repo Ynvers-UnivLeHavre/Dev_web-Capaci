@@ -49,7 +49,7 @@ Les joueurs jouent à tour de rôle. À son tour, un joueur déplace une seule p
   - horizontale
   - verticale
   - diagonale  
-  (8 directions possibles)
+
 - **Interdiction du recul** :
   - Une pièce ne peut jamais revenir vers sa ligne de départ.
   - Elle peut avancer ou rester sur la même ligne latérale.
