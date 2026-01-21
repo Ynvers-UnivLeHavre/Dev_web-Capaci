@@ -1,161 +1,184 @@
 <?php
 
 /**
- * Class PieceCapaci
+ * Classe métier représentant une pièce du jeu Capaci.
  *
- * Représente l’unité fondamentale du jeu Capaci.
- * Une pièce correspond à un pion individuel caractérisé par :
- *  - un type (Pierre, Feuille ou Ciseaux),
- *  - une couleur (White ou Black).
+ * Une PieceCapaci est un objet immuable défini par :
+ * - un type : Pierre, Feuille ou Ciseaux ;
+ * - une couleur : Blanc ou Noir.
  *
- * La classe est conçue comme IMMUTABLE :
- * une fois créée, une instance de PieceCapaci ne peut plus être modifiée.
+ * La création des instances est strictement contrôlée par des
+ * méthodes de fabrication statiques afin de garantir
+ * l'intégrité des règles du jeu.
  *
- * La création des objets est strictement contrôlée via des méthodes
- * de fabrication statiques afin de garantir l’intégrité des données.
+ * Cette classe supporte la sérialisation JSON pour permettre
+ * la sauvegarde et la restauration de l'état d'une partie.
  */
 class PieceCapaci implements JsonSerializable
 {
-    // ==================== CONSTANTES ===================== 
-
     /**
-     * Type de pièce : Pierre
-     * @var int
+     * =======================
+     * Constantes
+     * =======================
      */
-    public const PIERRE = 0;
 
     /**
-     * Type de pièce : Feuille
-     * @var int
-     */
-    public const FEUILLE = 1;
-
-    /**
-     * Type de pièce : Ciseaux
-     * @var int
-     */
-    public const CISEAUX = 2;
-
-    /**
-     * Couleur du joueur : White
+     * Couleur blanche.
+     *
      * @var int
      */
     public const WHITE = 0;
 
     /**
-     * Couleur du joueur : Black
+     * Couleur noire.
+     *
      * @var int
      */
     public const BLACK = 1;
 
-    // ==================== ATTRIBUTS ====================== 
+    /**
+     * Type de pièce : Pierre.
+     *
+     * @var int
+     */
+    public const PIERRE = 0;
 
     /**
-     * Type de la pièce (PIERRE, FEUILLE ou CISEAUX)
+     * Type de pièce : Feuille.
+     *
+     * @var int
+     */
+    public const FEUILLE = 1;
+
+    /**
+     * Type de pièce : Ciseaux.
+     *
+     * @var int
+     */
+    public const CISEAUX = 2;
+
+    /**
+     * =======================
+     * Attributs
+     * =======================
+     */
+
+    /**
+     * Type de la pièce (PIERRE, FEUILLE ou CISEAUX).
      *
      * @var int
      */
     private int $type;
 
     /**
-     * Couleur du joueur propriétaire de la pièce (WHITE ou BLACK)
+     * Couleur de la pièce (WHITE ou BLACK).
      *
      * @var int
      */
     private int $couleur;
 
-    // ================= CONSTRUCTEUR ====================== 
+    /**
+     * =======================
+     * Constructeur
+     * =======================
+     */
 
     /**
-     * Constructeur privé de la classe PieceCapaci.
+     * Constructeur privé empêchant toute instanciation directe.
      *
-     * Le constructeur est volontairement inaccessible depuis l’extérieur
-     * afin d’empêcher toute instanciation directe.
-     * Cela garantit que seules des pièces valides, respectant les règles
-     * du jeu Capaci, peuvent être créées.
+     * La validité des paramètres est vérifiée afin d'empêcher
+     * la création de pièces incohérentes.
      *
      * @param int $type    Type de la pièce
-     * @param int $couleur Couleur du joueur
+     * @param int $couleur Couleur de la pièce
      *
      * @throws InvalidArgumentException si le type ou la couleur est invalide
      */
     private function __construct(int $type, int $couleur)
     {
         if (!in_array($type, [self::PIERRE, self::FEUILLE, self::CISEAUX], true)) {
-            throw new InvalidArgumentException("Invalid piece type");
+            throw new InvalidArgumentException("Type de pièce invalide");
         }
 
         if (!in_array($couleur, [self::WHITE, self::BLACK], true)) {
-            throw new InvalidArgumentException("Invalid color");
+            throw new InvalidArgumentException("Couleur invalide");
         }
 
         $this->type = $type;
         $this->couleur = $couleur;
     }
 
-    // ========== MÉTHODES DE FABRICATION (FACTORY) ========= 
+    /**
+     * =======================
+     * Méthodes de fabrication
+     * =======================
+     */
 
     /**
-     * Crée une pièce de type Pierre pour le joueur Blanc.
+     * Crée une pierre blanche.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initWhitePierre(): PieceCapaci
+    public static function initWhitePierre(): self
     {
         return new self(self::PIERRE, self::WHITE);
     }
 
     /**
-     * Crée une pièce de type Feuille pour le joueur Blanc.
+     * Crée une feuille blanche.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initWhiteFeuille(): PieceCapaci
+    public static function initWhiteFeuille(): self
     {
         return new self(self::FEUILLE, self::WHITE);
     }
 
     /**
-     * Crée une pièce de type Ciseaux pour le joueur Blanc.
+     * Crée un ciseaux blanc.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initWhiteCiseaux(): PieceCapaci
+    public static function initWhiteCiseaux(): self
     {
         return new self(self::CISEAUX, self::WHITE);
     }
 
     /**
-     * Crée une pièce de type Pierre pour le joueur Noir.
+     * Crée une pierre noire.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initBlackPierre(): PieceCapaci
+    public static function initBlackPierre(): self
     {
         return new self(self::PIERRE, self::BLACK);
     }
 
     /**
-     * Crée une pièce de type Feuille pour le joueur Noir.
+     * Crée une feuille noire.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initBlackFeuille(): PieceCapaci
+    public static function initBlackFeuille(): self
     {
         return new self(self::FEUILLE, self::BLACK);
     }
 
     /**
-     * Crée une pièce de type Ciseaux pour le joueur Noir.
+     * Crée un ciseaux noir.
      *
-     * @return PieceCapaci
+     * @return self
      */
-    public static function initBlackCiseaux(): PieceCapaci
+    public static function initBlackCiseaux(): self
     {
         return new self(self::CISEAUX, self::BLACK);
     }
 
-    // ===================== ACCESSEURS ==================== 
+    /**
+     * =======================
+     * Accesseurs
+     * =======================
+     */
 
     /**
      * Retourne le type de la pièce.
@@ -168,7 +191,7 @@ class PieceCapaci implements JsonSerializable
     }
 
     /**
-     * Retourne la couleur du joueur
+     * Retourne la couleur de la pièce.
      *
      * @return int
      */
@@ -177,43 +200,83 @@ class PieceCapaci implements JsonSerializable
         return $this->couleur;
     }
 
-    // ===================== TOSTRING ====================== 
+    /**
+     * =======================
+     * Représentation textuelle
+     * =======================
+     */
 
     /**
-     * Retourne une représentation textuelle lisible de la pièce
-     *
-     * Exemple: "Pierre White", "Ciseaux Black"
+     * Retourne une représentation textuelle de la pièce.
      *
      * @return string
      */
     public function __toString(): string
     {
-        $typeLabel = match ($this->type) {
+        $types = [
             self::PIERRE  => 'Pierre',
             self::FEUILLE => 'Feuille',
-            self::CISEAUX => 'Ciseaux',
-        };
+            self::CISEAUX => 'Ciseaux'
+        ];
 
-        $colorLabel = match ($this->couleur) {
-            self::WHITE => 'White',
-            self::BLACK => 'Black',
-        };
+        $couleurs = [
+            self::WHITE => 'Blanc',
+            self::BLACK => 'Noir'
+        ];
 
-        return $typeLabel . ' ' . $colorLabel;
+        return $types[$this->type] . ' ' . $couleurs[$this->couleur];
     }
 
-    // ================= SÉRIALISATION JSON ================ 
+    /**
+     * =======================
+     * Sérialisation JSON
+     * =======================
+     */
 
     /**
-     * Sérialise la pièce en format JSON.
+     * Sérialise la pièce au format JSON.
      *
      * @return array
      */
     public function jsonSerialize(): array
     {
         return [
-            'type'   => $this->type,
-            'color'  => $this->couleur
+            'type' => $this->type,
+            'couleur' => $this->couleur
         ];
+    }
+
+    /**
+     * Désérialise une pièce à partir de données JSON.
+     *
+     * La création est effectuée via les méthodes de fabrication
+     * afin de respecter les règles métier.
+     *
+     * @param array $data Données JSON
+     * @return self
+     *
+     * @throws InvalidArgumentException si les données sont invalides
+     */
+    public static function jsonDeSerialize(array $data): self
+    {
+        if (!isset($data['type'], $data['couleur'])) {
+            throw new InvalidArgumentException("Données JSON invalides pour PieceCapaci");
+        }
+
+        if ($data['couleur'] === self::WHITE) {
+            return match ($data['type']) {
+                self::PIERRE  => self::initWhitePierre(),
+                self::FEUILLE => self::initWhiteFeuille(),
+                self::CISEAUX => self::initWhiteCiseaux(),
+                default => throw new InvalidArgumentException("Type invalide")
+            };
+        }
+
+        return match ($data['type']) {
+            self::PIERRE  => self::initBlackPierre(),
+            self::FEUILLE => self::initBlackFeuille(),
+            self::CISEAUX => self::initBlackCiseaux(),
+            default => throw new InvalidArgumentException("Type invalide")
+        };
     }
 }
