@@ -1,0 +1,15 @@
+{
+    "name": "projet-web/projet_capaci",
+    "autoload": {
+        "classmap": ["src/"]
+    },
+    "authors": [
+        {
+            "name": "Ynvers",
+            "email": "luzolo.adoho@gmail.com"
+        }
+    ],
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
+    }
+}

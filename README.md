@@ -8,7 +8,6 @@ Il se joue sur un plateau de **6×6** et combine la réflexion positionnelle des
 ---
 
 ## Matériel
-
 Chaque joueur (Blanc et Noir) dispose de **12 pièces** :
 
 - 4 Pierres
@@ -18,74 +17,54 @@ Chaque joueur (Blanc et Noir) dispose de **12 pièces** :
 ---
 
 ## But du jeu
-
-Un joueur gagne la partie de l’une des deux façons suivantes :
-
-1. **Atteindre la ligne adverse**  
-   Amener l’une de ses pièces sur une case de la dernière ligne du camp adverse.
-
-2. **Élimination**  
-   Capturer toutes les pièces d’un même type chez l’adversaire  
-   (exemple : ses 4 Ciseaux).
+Le but du jeu Capaci est de remporter la partie en éliminant une famille complète de pièces adverses (Pierre, Feuille ou Ciseaux) ou en mettant l’adversaire dans une situation où il ne peut plus effectuer aucun coup valide.
 
 ---
 
 ## Mise en place
-
 - Le jeu se déroule sur une grille de **6×6 cases**.
 - Chaque joueur place ses **12 pièces** sur ses **deux premières lignes** (2 rangées de 6).
-- L’ordre de placement est libre, tant que toutes les cases de départ sont occupées.
 
 ---
 
 ## Déplacement des pièces
-
 Les joueurs jouent à tour de rôle. À son tour, un joueur déplace une seule pièce.
 
 ### Règles de déplacement
+Chaque pièce (Pierre, Feuille ou Ciseaux) se déplace comme une reine aux échecs :
 
-- **Distance** : 1 case
-- **Directions autorisées** :
-  - horizontale
-  - verticale
-  - diagonale  
-  (8 directions possibles)
-- **Interdiction du recul** :
-  - Une pièce ne peut jamais revenir vers sa ligne de départ.
-  - Elle peut avancer ou rester sur la même ligne latérale.
-- **Obstacles** :
-  - Impossible de sauter par-dessus une pièce
-  - Impossible d’occuper une case contenant une pièce alliée
+- en avant,
+- en arrière,
+- sur les côtés,
+- en diagonale.
+- Les pièces peuvent enjamber librement des pièces alliées ou des pièces ennemies.
+- La distance maximale de déplacement est égale au **nombre de pièces (amies ou ennemies) adjacentes** (haut, bas, gauche, droite) à la pièce à déplacer.
+  - *Exemple* : Si une pièce est entourée de 2 pièces, elle peut se déplacer de 1 ou 2 cases. Si elle n'a aucune pièce voisine, elle est immobilisée.
 
 ---
 
 ## Captures – Système « Chi-Fou-Mi »
+Les prises suivent une logique:
+- une **Feuille** peut capturer une **Pierre** adverse,
+- un **Ciseaux** peut capturer une **Feuille** adverse,
+- une **Pierre** peut capturer un **Ciseaux** adverse.
 
-Une capture se fait en se déplaçant sur une case occupée par une pièce adverse, selon la hiérarchie suivante :
-
-- Pierre capture Ciseaux
-- Ciseaux capturent Feuille
-- Feuille capture Pierre
+Pour capturer une pièce adverse :
+- la pièce attaquante doit arriver exactement sur la case occupée par la pièce cible ;
+- La pièce capturée est retirée définitivement du jeu.
 
 ### Cas particulier
-
 - Deux pièces de même type se bloquent mutuellement  
-  (exemple : Pierre contre Pierre → aucune capture possible).
+  (exemple : Pierre contre Pierre -> aucune capture possible).
 
 ---
 
-## Conditions de victoire (implémentation)
-
-- **Grille** : 6×6, coordonnées de `(0,0)` à `(5,5)`
-- **Mouvement** :
-  - Distance = 1
-  - Variation de ligne ≥ 0 (par rapport au camp du joueur)
-- **Victoire par avancée** :
-  - Joueur Blanc : `Y = 5` (si départ à `Y = 0`)
-  - Joueur Noir : `Y = 0`
-- **Victoire par élimination** :
-  - Nombre de pièces restantes d’un type chez l’adversaire = `0`
-
+## Conditions de victoire
+Un joueur gagne la partie lorsque :
+- L’adversaire n’a plus aucune pièce d’au moins une des trois familles
+(Pierre **ou** Feuille **ou** Ciseaux),
+**ou**
+- L’adversaire ne peut plus effectuer de déplacement valide.
 ---
 
 # Capaci – Modélisation
@@ -103,56 +82,57 @@ La modélisation vise à garantir que seules des **instances valides** puissent 
 
 ```mermaid
 classDiagram
-    class PieceCapaci {
-        +int WHITE
-        +int BLACK
-        +int PIERRE
-        +int FEUILLE
-        +int CISEAUX
-        -int type
-        -int couleur
-        -__construct(type, couleur)
-        +getType()
-        +getCouleur()
-        +toString()
-        +jsonSerialize()
-    }
+	class PieceCapaci {
+		+int WHITE
+		+int BLACK
+		+int PIERRE
+		+int FEUILLE
+		+int CISEAUX
+		-int type
+		-int couleur
+		-__construct(type, couleur)
+		+getType()
+		+getCouleur()
+		+toString()
+		+jsonSerialize()
+		+jsonDeSerialize()
+	}
 
-    class ArrayPieceCapaci {
-        -PieceCapaci[] piecesCapacis
-        +getPieceCapaci(pos)
-        +setPieceCapaci(pos, piece)
-        +addPieceCapaci(piece)
-        +removePieceCapaci(pos)
-        +initPiecesNoires()
-        +initPiecesBlanches()
-        +jsonSerialize()
-    }
+	class Joueur {
+		-PieceCapaci[12] piecesCapacis
+		+bool win
+		+getPieceCapaci(pos)
+		+setPieceCapaci(pos, piece)
+		+initPiecesNoires()
+		+initPiecesBlanches()
+		+jsonSerialize()
+		+jsonDeSerialize()
+	}
 
-    class PlateauCapaci {
-        +int NBROWS
-        +int NBCOLS
-        -ArrayPieceCapaci[] cases
-        +getPiece(row, col)
-        +setPiece(row, col, piece)
-        +getRow(row)
-        +getCol(col)
-        +jsonSerialize()
-    }
+	class PlateauCapaci {
+		+int NBROWS
+		+int NBCOLS
+		-Joueur[2] joueurs
+		+getPiece(row, col)
+		+setPiece(row, col, piece)
+		+jsonSerialize()
+		+jsonDeSerialize()
+	}
 
-    class ActionCapaci {
-        -PlateauCapaci plateau
-        +isValideMove(fromR, fromC, toR, toC)
-        +movePiece(fromR, fromC, toR, toC)
-        +isRowWin(row)
+	class ActionCapaci {
+		-PlateauCapaci plateau
+		+isValideMove(fromR, fromC, toR, toC)
+		+movePiece(fromR, fromC, toR, toC)
+        +isBlockedWin(color)
         +isTypeWin(color)
-        -isCaptureValide(attacker, target)
-    }
+		-isCaptureValide(attacker, target)
+		+jsonSerialize()
+		+jsonDeSerialize()
+	}
 
-    PlateauCapaci "1" --> "2" ArrayPieceCapaci
-    ArrayPieceCapaci "1" --> "0..12" PieceCapaci
-    ActionCapaci "1" --> "1" PlateauCapaci
-
+	PlateauCapaci "1" --> "2" Joueur
+	Joueur "1" --> "0..12" PieceCapaci
+	ActionCapaci "1" --> "1" PlateauCapaci
 ```
 ## Classe `PieceCapaci`
 
@@ -203,33 +183,32 @@ Ces méthodes :
 
 ---
 
-### Sérialisation JSON
+### Sérialisation et DéSérialisation JSON
 
-La classe implémente l’interface `JsonSerializable` à l’aide de la méthode `jsonSerialize()`.
+La classe implémente l’interface `JsonSerializable` à l’aide des méthodes `jsonSerialize()` et `jsonDeSerialize()`.
 
-Cette fonctionnalité permet :
-- de convertir facilement une pièce en format JSON ;
+Ces fonctionnalités permettent :
+- de convertir facilement une pièce en format JSON ou de la reconvertir du JSON au format piece;
 - de préparer la **sauvegarde de l’état du jeu** dans une base de données lors des étapes suivantes du projet.
 
 ---
-## Classe `ArrayPieceCapaci`
+## Classe `Joueur`
 
 Cette classe est un conteneur spécialisé, conçu pour manipuler efficacement des collections de pièces.  
 Elle sert à représenter des ensembles de pièces, tels que l’inventaire complet d’un joueur ou les pièces situées sur une ligne du plateau.
 
 **Implémentation d’Interfaces :**  
-En implémentant ArrayAccess et Countable, cette classe permet d'être manipulée de manière similaire à un tableau PHP natif (accès par indice, comptage des éléments), tout en conservant les avantages de la programmation orientée objet.
+En implémentant **ArrayAccess** et **Countable**, cette classe permet d'être manipulée de manière similaire à un tableau PHP natif (accès par indice, comptage des éléments), tout en conservant les avantages de la programmation orientée objet.
 
 **Initialisation des Joueurs :**  
 Elle propose des méthodes statiques comme initPiecesNoires() et initPiecesBlanches().  
 Ces méthodes sont responsables de la génération automatique des 12 pièces de départ pour chaque joueur (4 Pierres, 4 Feuilles, 4 Ciseaux), assurant ainsi une configuration initiale correcte et conforme aux règles.
 
 **Rôle Fonctionnel :**  
-Ce conteneur facilite les opérations telles que l’ajout, le retrait ou la récupération de pièces par leur position.  
-Il est également essentiel pour le comptage des pièces restantes par type, une fonctionnalité cruciale pour la vérification de l’une des conditions de victoire du jeu Capaci.
+Ce conteneur facilite les opérations telles que le retrait des pièces. Il est également essentiel pour le comptage des pièces restantes par type, une fonctionnalité cruciale pour la vérification de l’une des conditions de victoire du jeu Capaci.
 
 **Sérialisation JSON :**  
-Similaire à PieceCapaci, elle inclut jsonSerialize() pour permettre la persistance de l'état des collections de pièces.
+Similaire à PieceCapaci, elle inclut `jsonSerialize()` et `jsonDeSerialize()` pour permettre la persistance de l'état des collections de pièces.
 
 ---
 
@@ -249,10 +228,10 @@ Elle représente le plateau sur lequel les pièces sont placées et déplacées.
 - Ces dimensions sont fixes et respectent les règles du jeu Capaci.
 
 ### Structure de stockage
-- Attribut interne : `#cases`  
-- Type : tableau d’objets **`ArrayPieceCapaci`**  
-- Chaque élément du tableau représente **une ligne** du plateau contenant des **`PieceCapaci`**.  
-- Permet une gestion flexible du plateau et des vérifications ligne par ligne.
+- Attribut interne : `#joueurs`
+- Type : tableau d’objets **`Joueur`**
+- Chaque élément du tableau représente **un des deux joueurs** (Blanc ou Noir).
+- Le plateau délègue la gestion des pièces à ces objets `Joueur`.
 
 ### Accès et manipulation des cases
 - Méthodes principales :  
@@ -260,13 +239,7 @@ Elle représente le plateau sur lequel les pièces sont placées et déplacées.
   - `setPiece(rowNum, colNum, piece)` : place ou retire une pièce à la position spécifiée.  
 - Ces méthodes effectuent **des vérifications des limites du plateau** pour éviter les accès hors tableau.
 
-### Accès par ligne ou colonne
-- Méthodes :  
-  - `getRow(rowNum)` : retourne toutes les pièces d’une ligne spécifique.  
-  - `getCol(colNum)` : retourne toutes les pièces d’une colonne spécifique.  
-- Utile pour :  
-  - les vérifications des règles  
-  - l’affichage du plateau
+
 
 ### Sérialisation JSON
 - Méthode `jsonSerialize()` : convertit l’état complet du plateau en **JSON** pour la sauvegarde et le chargement d’une partie.
@@ -286,8 +259,8 @@ C’est sur ce plateau que toutes les opérations de validation et de mouvement 
 
 ## Validation des mouvements (`isValideMove`)
 C’est la méthode centrale pour la phase de jeu. Elle est chargée de vérifier toutes les contraintes d’un coup proposé :  
-- Si le déplacement est bien d’une **seule case** (horizontalement, verticalement ou diagonalement).  
-- Si la pièce **ne recule pas vers son camp d’origine**.  
+- Si le déplacement respecte la direction (Reine : horizontal, vertical, diagonal).
+- Si la distance ne dépasse pas le **nombre de voisins** de la pièce.  
 - Si la case d’arrivée est vide, ou si elle est occupée par une **pièce adverse capturable** selon les règles du Chi-Fou-Mi.  
 
 La méthode interne **`isCaptureValide()`** est utilisée pour la logique **Pierre-Feuille-Ciseaux**.
@@ -300,9 +273,9 @@ Si un mouvement est validé, cette méthode met à jour l'état du **PlateauCapa
 - gérant la capture si nécessaire.
 
 ---
-## Conditions de Victoire (`isRowWin`, `isTypeWin`)
+## Conditions de Victoire (`isBlockedWin`, `isTypeWin`)
 Cette classe contient les méthodes pour vérifier les deux conditions de victoire de Capaci :  
-- **`isRowWin()`** : Détecte si une pièce a atteint la **ligne de fond adverse**.  
+- **`isBlockedWin()`** : Vérifie si l'adversaire est bloqué et ne peut plus effectuer **aucun mouvement valide**.
 - **`isTypeWin()`** : Vérifie si un joueur a réussi à capturer toutes les pièces **d’un même type** (toutes les Pierres, toutes les Feuilles, ou tous les Ciseaux) chez son adversaire.
 ---
 
