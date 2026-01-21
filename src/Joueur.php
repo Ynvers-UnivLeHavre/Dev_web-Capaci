@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Class ArrayPieceCapaci
+ * Class Joueur
  *
  * Conteneur spécialisé pour manipuler des collections de pièces Capaci.
  * Implémente ArrayAccess et Countable pour un usage proche d'un tableau natif.
  */
-class ArrayPieceCapaci implements ArrayAccess, Countable, JsonSerializable
+class Joueur implements ArrayAccess, Countable, JsonSerializable
 {
     /** @var PieceCapaci[] */
     private array $piecesCapacis = [];

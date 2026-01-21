@@ -1,0 +1,4 @@
+- Revoir les classes pour quelles correspondent à la description
+- les pieces se déplacent comme la reine au echecs
+- On peut enjamber des pieces
+- Le mouvement d'une piece dépends du nombre de pieces à ses alentours
