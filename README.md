@@ -125,7 +125,7 @@ classDiagram
 		+movePiece(fromR, fromC, toR, toC)
         +isBlockedWin(color)
         +isTypeWin(color)
-		-isCaptureValide(attacker, target)
+		+isCaptureValide(attacker, target)
 		+jsonSerialize()
 		+jsonDeSerialize()
 	}
