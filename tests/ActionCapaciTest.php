@@ -2,10 +2,12 @@
 
 namespace tests;
 
+
 use PHPUnit\Framework\TestCase;
 use PieceCapaci;
 use PlateauCapaci;
 use ActionCapaci;
+use Joueur;
 
 class ActionCapaciTest extends TestCase
 {
@@ -15,16 +17,16 @@ class ActionCapaciTest extends TestCase
 
 	protected function setUp(): void
 	{
-		// Mock PlateauCapaci
+		// Mocker PlateauCapaci
 		$this->plateau = $this->createMock(PlateauCapaci::class);
 
-		// Initialize empty 6x6 grid
+		// Initialiser une grille vide 6x6
 		$this->grid = [];
 		for ($r = 0; $r < 6; $r++) {
 			$this->grid[$r] = array_fill(0, 6, null);
 		}
 
-		// Configure getPiece to read from local grid
+		// Configurer getPiece pour lire la grille locale
 		$this->plateau->method('getPiece')
 			->willReturnCallback(function ($r, $c) {
 				if ($r < 0 || $r >= 6 || $c < 0 || $c >= 6)
@@ -32,12 +34,27 @@ class ActionCapaciTest extends TestCase
 				return $this->grid[$r][$c];
 			});
 
-		// Configure setPiece to write to local grid
+		// Configurer setPiece pour écrire dans la grille locale
 		$this->plateau->method('setPiece')
 			->willReturnCallback(function ($r, $c, $p) {
 				if ($r >= 0 && $r < 6 && $c >= 0 && $c < 6) {
 					$this->grid[$r][$c] = $p;
 				}
+			});
+
+		// Configurer getPiecesByColor
+		$this->plateau->method('getPiecesByColor')
+			->willReturnCallback(function ($color) {
+				$pieces = [];
+				for ($r = 0; $r < 6; $r++) {
+					for ($c = 0; $c < 6; $c++) {
+						$p = $this->grid[$r][$c];
+						if ($p !== null && $p->getCouleur() === $color) {
+							$pieces[] = $p;
+						}
+					}
+				}
+				return $pieces;
 			});
 
 		$this->action = new ActionCapaci($this->plateau);
@@ -50,146 +67,158 @@ class ActionCapaciTest extends TestCase
 
 	public function testIsValideMove_DistanceLimit()
 	{
-		// Setup: White Rock at (2,2)
+		// Configuration : Pierre Blanche en (2,2)
 		$p = PieceCapaci::initWhitePierre();
 		$this->setPiece(2, 2, $p);
 
-		// Case 0 neighbors -> Distance 0 -> MaxDist = 0
-		$this->assertFalse($this->action->isValideMove(2, 2, 2, 3), "Should not move with 0 neighbors");
+		// Cas 0 voisins -> Distance 0 -> MaxDist = 0
+		$this->assertFalse($this->action->isValideMove(2, 2, 2, 3), "Ne devrait pas bouger sans voisins");
 
-		// Add 1 neighbor at (2,1)
+		// Ajouter 1 voisin en (2,1)
 		$neighbor = PieceCapaci::initWhiteFeuille();
 		$this->setPiece(2, 1, $neighbor);
 
-		// Count neighbors should be 1. Max dist = 1.
-		$this->assertTrue($this->action->isValideMove(2, 2, 2, 3), "Dist 1 valid with 1 neighbor");
-		$this->assertFalse($this->action->isValideMove(2, 2, 2, 4), "Dist 2 invalid with 1 neighbor");
+		// Le nombre de voisins doit être 1. Dist max = 1.
+		$this->assertTrue($this->action->isValideMove(2, 2, 2, 3), "Dist 1 valide avec 1 voisin");
+		$this->assertFalse($this->action->isValideMove(2, 2, 2, 4), "Dist 2 invalide avec 1 voisin");
 
-		// Add 2nd neighbor at (1,2)
+		// Ajouter 2ème voisin en (1,2)
 		$neighbor2 = PieceCapaci::initBlackCiseaux();
 		$this->setPiece(1, 2, $neighbor2);
 
-		// Count neighbors should be 2. Max dist = 2.
-		$this->assertTrue($this->action->isValideMove(2, 2, 2, 4), "Dist 2 valid with 2 neighbors");
-		$this->assertTrue($this->action->isValideMove(2, 2, 4, 4), "Dist 2 diagonal valid");
-		$this->assertFalse($this->action->isValideMove(2, 2, 5, 5), "Dist 3 invalid with 2 neighbors");
+		// Le nombre de voisins doit être 2. Dist max = 2.
+		$this->assertTrue($this->action->isValideMove(2, 2, 2, 4), "Dist 2 valide avec 2 voisins");
+		$this->assertTrue($this->action->isValideMove(2, 2, 4, 4), "Dist 2 diagonal valide");
+		$this->assertFalse($this->action->isValideMove(2, 2, 5, 5), "Dist 3 invalide avec 2 voisins");
 	}
 
 	public function testIsValideMove_Direction()
 	{
-		// Setup: White Rock at (3,3) with 4 neighbors to allow movement
+		// Configuration : Pierre Blanche en (3,3)
 		$p = PieceCapaci::initWhitePierre();
 		$this->setPiece(3, 3, $p);
+
+		// Nous avons besoin de 2 voisins pour permettre une distance de 2.
+		// Les placer stratégiquement pour ne pas bloquer les chemins que nous voulons tester.
+		// Chemin vers (3,5) nécessite (3,4) vide.
+		// Chemin vers (1,3) nécessite (2,3) vide. 
+		// Chemin vers (5,5) nécessite (4,4) vide.
+
+		// Placer voisins en (3,2) (Gauche) et (4,3) (Bas)
 		$this->setPiece(3, 2, PieceCapaci::initBlackPierre());
-		$this->setPiece(3, 4, PieceCapaci::initBlackPierre());
-		$this->setPiece(2, 3, PieceCapaci::initBlackPierre());
 		$this->setPiece(4, 3, PieceCapaci::initBlackPierre());
 
-		// Horizontal
-		$this->assertTrue($this->action->isValideMove(3, 3, 3, 5));
-		// Vertical
-		$this->assertTrue($this->action->isValideMove(3, 3, 1, 3));
-		// Diagonal
-		$this->assertTrue($this->action->isValideMove(3, 3, 5, 5));
-		// Invalid (Knight move)
+		// Voisins : (3,2), (4,3). Nombre = 2. DistMax=2.
+
+		// Horizontal Droite : (3,3)->(3,5). Chemin (3,4) dégagé.
+		$this->assertTrue($this->action->isValideMove(3, 3, 3, 5), "Mouvement horizontal chemin dégagé");
+
+		// Test du Saut : Placer un obstacle en (3,4)
+		$this->setPiece(3, 4, PieceCapaci::initWhiteFeuille());
+		// Le mouvement (3,3)->(3,5) doit TOUJOURS être valide car le saut est autorisé
+		$this->assertTrue($this->action->isValideMove(3, 3, 3, 5), "Saut par-dessus une pièce autorisé");
+
+		// Vertical Haut : (3,3)->(1,3). Chemin (2,3) dégagé.
+		$this->assertTrue($this->action->isValideMove(3, 3, 1, 3), "Mouvement vertical chemin dégagé");
+
+		// Diagonal Bas-Droite : (3,3)->(5,5). Chemin (4,4) dégagé.
+		$this->assertTrue($this->action->isValideMove(3, 3, 5, 5), "Mouvement diagonal chemin dégagé");
+
+		// Invalide (Mouvement de Cavalier)
 		$this->assertFalse($this->action->isValideMove(3, 3, 4, 5));
 	}
 
 	public function testCaptureLogic()
 	{
-		// Attacker: White Rock at (0,0)
+		// Attaquant : Pierre Blanche en (0,0)
 		$this->setPiece(0, 0, PieceCapaci::initWhitePierre());
-		// Neighbor to allow move
+		// Voisin pour permettre le mouvement
 		$this->setPiece(0, 1, PieceCapaci::initWhitePierre());
 
-		// Target: Black Scissors at (1,1). Rock vs Scissors -> Win
+		// Cible : Ciseaux Noir en (1,1). Pierre vs Ciseaux -> Gagne
 		$this->setPiece(1, 1, PieceCapaci::initBlackCiseaux());
-		$this->assertTrue($this->action->isValideMove(0, 0, 1, 1), "Rock captures Scissors");
+		$this->assertTrue($this->action->isValideMove(0, 0, 1, 1), "Pierre capture Ciseaux");
 
-		// Target: Black Paper at (1,0). Rock vs Paper -> Lose/Invalid
-		$this->setPiece(1, 0, PieceCapaci::initBlackFeuille()); // Also is a neighbor!
-		// Moves: (0,0) to (1,0). Neighbors of (0,0): (0,1), (1,0). Count=2. MaxDist=2.
-		// Target is (1,0).
-		$this->assertFalse($this->action->isValideMove(0, 0, 1, 0), "Rock cannot capture Paper");
+		// Cible : Feuille Noire en (1,0). Pierre vs Feuille -> Perd/Invalide
+		$this->setPiece(1, 0, PieceCapaci::initBlackFeuille()); // Est aussi un voisin !
+		// Mouvements : (0,0) vers (1,0). Voisins de (0,0) : (0,1), (1,0). Nombre=2. MaxDist=2.
+		// Cible est (1,0).
+		$this->assertFalse($this->action->isValideMove(0, 0, 1, 0), "Pierre ne peut pas capturer Feuille");
 
-		// Target: Black Rock at (0,2). Rock vs Rock -> Invalid
+		// Cible : Pierre Noire en (0,2). Pierre vs Pierre -> Invalide
 		$this->setPiece(0, 2, PieceCapaci::initBlackPierre());
-		$this->assertFalse($this->action->isValideMove(0, 0, 0, 2), "Rock cannot capture Rock");
+		$this->assertFalse($this->action->isValideMove(0, 0, 0, 2), "Pierre ne peut pas capturer Pierre");
 	}
 
 	public function testIsTypeWin()
 	{
-		// Empty board
-		// Add only White pieces. Opponent (Black) has nothing.
+		// Plateau vide
+		// Ajouter uniquement des pièces blanches. L'adversaire (Noir) n'a rien.
 
 		$this->setPiece(0, 0, PieceCapaci::initWhitePierre());
-		$this->assertTrue($this->action->isTypeWin(PieceCapaci::WHITE));
+		$this->assertTrue($this->action->isTypeWin(Joueur::WHITE));
 
-		// Add one BLACK PIERRE.
+		// Ajouter une PIERRE NOIRE.
 		$this->setPiece(1, 1, PieceCapaci::initBlackPierre());
-		// Black has Pierre via (1,1). But no Feuille and no Ciseaux.
-		// Still a win for White because Black misses Feuille/Ciseaux.
-		$this->assertTrue($this->action->isTypeWin(PieceCapaci::WHITE));
+		// Noir a une Pierre via (1,1). Mais pas de Feuille ni de Ciseaux.
+		// Toujours une victoire pour Blanc car Noir manque Feuille/Ciseaux.
+		$this->assertTrue($this->action->isTypeWin(Joueur::WHITE));
 
-		// Add BLACK FEUILLE and BLACK CISEAUX.
+		// Ajouter FEUILLE NOIRE et CISEAUX NOIR.
 		$this->setPiece(1, 2, PieceCapaci::initBlackFeuille());
 		$this->setPiece(1, 3, PieceCapaci::initBlackCiseaux());
 
-		// Now Black has all 3 types. Not a win yet.
-		$this->assertFalse($this->action->isTypeWin(PieceCapaci::WHITE));
+		// Maintenant Noir a les 3 types. Pas encore de victoire.
+		$this->assertFalse($this->action->isTypeWin(Joueur::WHITE));
 
-		// Remove the Ciseaux (simulate capture)
+		// Retirer les Ciseaux (simuler capture)
 		$this->setPiece(1, 3, null);
 
-		// Now Black misses Ciseaux. Win for White.
-		$this->assertTrue($this->action->isTypeWin(PieceCapaci::WHITE));
+		// Maintenant Noir manque Ciseaux. Victoire pour Blanc.
+		$this->assertTrue($this->action->isTypeWin(Joueur::WHITE));
 	}
 
 	public function testIsBlockedWin()
 	{
-		// Black Piece at (0,0). No neighbors around it at all.
-		// Distance allowed = 0. Can't move.
+		// Pièce Noire en (0,0). Pas de voisins autour.
+		// Distance permise = 0. Ne peut pas bouger.
 		$this->setPiece(0, 0, PieceCapaci::initBlackPierre());
 
-		// Verify isBlockedWin(WHITE) -> true because Black cannot move.
-		$this->assertTrue($this->action->isBlockedWin(PieceCapaci::WHITE));
+		// Vérifier isBlockedWin(WHITE) -> true car Noir ne peut pas bouger.
+		$this->assertTrue($this->action->isBlockedWin(Joueur::WHITE));
 
-		// Add a neighbor for Black piece -> White piece at (0,1).
+		// Ajouter un voisin pour la pièce Noire -> Pièce Blanche en (0,1).
 		$this->setPiece(0, 1, PieceCapaci::initWhiteFeuille());
-		// Now Black Pierre at (0,0) has 1 neighbor. Max dist = 1.
+		// Maintenant Pierre Noire en (0,0) a 1 voisin. Dist max = 1.
+		// Peut bouger vers (1,0) (vide).
+		$this->assertFalse($this->action->isBlockedWin(Joueur::WHITE));
 
-		// Possible move check:
-		// (0,0) -> (0,1)? Target White Feuille. Rock vs Feuille -> Cannot capture.
-		// (0,0) -> (1,0)? Empty? Yes.
-		// So Black can move to (1,0). Not Blocked.
-		$this->assertFalse($this->action->isBlockedWin(PieceCapaci::WHITE));
-
-		// Block (1,0)
+		// Bloquer (1,0)
 		$this->setPiece(1, 0, PieceCapaci::initWhiteFeuille());
-		// Block (1,1) (Diagonal, dist 1)
+		// Maintenant nombre de voisins = 2. Dist max = 2.
+
+		// Nous avons (0,1) et (1,0) occupés.
+		// (0,0)->(0,2) bloqué par (0,1).
+		// (0,0)->(2,0) bloqué par (1,0).
+		// (0,0)->(1,1) (Diagonal, dist 1). Vide ?
+		// S'assurer que (1,1) est vide.
+
+		// NE DEVRAIT PAS être bloqué car (1,1) est disponible.
+		$this->assertFalse($this->action->isBlockedWin(Joueur::WHITE));
+
+		// Maintenant bloquer (1,1)
 		$this->setPiece(1, 1, PieceCapaci::initWhiteFeuille());
 
-		// Neighbors of (0,0): (0,1), (1,0). Count = 2. Max dist = 2.
-
-		// Can jump to (0,2)? Empty. Yes.
-		$this->assertFalse($this->action->isBlockedWin(PieceCapaci::WHITE));
-
-		// Fill (0,2), (2,0), (2,2) with White Feuilles.
+		// Avec la règle du saut, (0,0) peut sauter par-dessus (0,1), (1,0) et (1,1)
+		// pour atteindre (0,2), (2,0) et (2,2).
+		// Il faut donc aussi bloquer ces destinations.
 		$this->setPiece(0, 2, PieceCapaci::initWhiteFeuille());
 		$this->setPiece(2, 0, PieceCapaci::initWhiteFeuille());
 		$this->setPiece(2, 2, PieceCapaci::initWhiteFeuille());
 
-		// Now strictly blocked?
-		// (0,0) max dist 2.
-		// Neighbors: (0,1), (1,0).
-		// Moves:
-		// (0,1) Blocked/Lose
-		// (0,2) Blocked/Lose
-		// (1,0) Blocked/Lose
-		// (2,0) Blocked/Lose
-		// (1,1) Blocked/Lose
-		// (2,2) Blocked/Lose
-		// All blocked.
-		$this->assertTrue($this->action->isBlockedWin(PieceCapaci::WHITE));
+		// (0,0)->(2,2) (Dist 2 diagonale). Chemin (1,1) occupé mais SAUTABLE. Destination (2,2) PERDANTE.
+		// Donc maintenant (0,0) est totalement bloqué pour de vrai.
+
+		$this->assertTrue($this->action->isBlockedWin(Joueur::WHITE));
 	}
 }

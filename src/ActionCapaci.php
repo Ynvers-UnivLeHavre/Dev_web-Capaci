@@ -1,16 +1,13 @@
 <?php
 
 /**
- * Class ActionCapaci
+ * Classe ActionCapaci
  *
  * Implémente les règles du jeu Capaci : déplacements, captures et conditions de victoire.
- * @method static serialise(ActionCapaci $param)
  */
-class ActionCapaci implements JsonSerializable
+class ActionCapaci
 {
-	/**
-	 * @var PlateauCapaci 
-	 * */
+	/** @var PlateauCapaci */
 	private PlateauCapaci $plateau;
 
 	/**
@@ -22,7 +19,7 @@ class ActionCapaci implements JsonSerializable
 	}
 
 	/**
-	 * Vérifie si un déplacement est valide selon les règles du jeu.
+	 * Vérifie si un déplacement est valide.
 	 *
 	 * @param int $fromR
 	 * @param int $fromC
@@ -32,53 +29,51 @@ class ActionCapaci implements JsonSerializable
 	 */
 	public function isValideMove(int $fromR, int $fromC, int $toR, int $toC): bool
 	{
-		// 1. Vérification des limites du plateau
+		// 1. Limites du plateau
 		if (
-			$fromR < 0 || $fromR >= 6 || $fromC < 0 || $fromC >= 6 ||
-			$toR < 0 || $toR >= 6 || $toC < 0 || $toC >= 6
+			$fromR < 0 || $fromR >= $this->plateau->NBROWS ||
+			$fromC < 0 || $fromC >= $this->plateau->NBCOLS ||
+			$toR < 0 || $toR >= $this->plateau->NBROWS ||
+			$toC < 0 || $toC >= $this->plateau->NBCOLS
 		) {
 			return false;
 		}
 
-		// 2. Vérification de l'existence de la pièce
+		// 2. Existence de la pièce
 		$piece = $this->plateau->getPiece($fromR, $fromC);
-		if (!$piece) {
+		if ($piece === null) {
 			return false;
 		}
 
-		// 3. Déplacement Reine (Ligne, Colonne, Diagonale)
+		// 3. Mouvement sur place
+		if ($fromR === $toR && $fromC === $toC) {
+			return false;
+		}
+
+		// 4. Mouvement de Reine (Ligne, Colonne, Diagonale)
 		$dRow = $toR - $fromR;
 		$dCol = $toC - $fromC;
 
-		// Doit bouger
-		if ($dRow === 0 && $dCol === 0) {
-			return false;
-		}
-
-		// Vérifie si mouvement valide (diagonale, horizontal ou vertical)
-		// Diagonale: |dRow| == |dCol|
-		// Horizontal: dRow == 0
-		// Vertical: dCol == 0
 		if (!($dRow === 0 || $dCol === 0 || abs($dRow) === abs($dCol))) {
 			return false;
 		}
 
-		// 4. Vérification de la distance max (Nombre de voisins de la case de départ)
-		$distance = max(abs($dRow), abs($dCol));
+		// 5. Distance maximale (Nombre de voisins de la case de départ)
 		$maxDist = $this->getCountNeighbors($fromR, $fromC);
+		$dist = max(abs($dRow), abs($dCol));
 
-		if ($distance > $maxDist) {
+		if ($dist > $maxDist) {
 			return false;
 		}
 
-		// 5. Gestion de la destination (Case vide ou capture)
+		// 6. Gestion de la destination (Capture ou Case vide)
 		$target = $this->plateau->getPiece($toR, $toC);
 		if ($target !== null) {
-			// Empêcher de manger ses propres pièces
+			// Cannot capture own piece
 			if ($target->getCouleur() === $piece->getCouleur()) {
 				return false;
 			}
-			// Vérifier si la capture est valide
+			// Check capture validity
 			if (!$this->isCaptureValide($piece, $target)) {
 				return false;
 			}
@@ -88,68 +83,44 @@ class ActionCapaci implements JsonSerializable
 	}
 
 	/**
-	 * Compte le nombre de voisins (pièces adjacentes) autour d'une case (H, B, G, D).
-	 */
-	private function getCountNeighbors(int $r, int $c): int
-	{
-		$count = 0;
-		$directions = [
-			[-1, 0], // Haut
-			[1, 0],  // Bas
-			[0, -1], // Gauche
-			[0, 1]   // Droite
-		];
-
-		foreach ($directions as $dir) {
-			$nR = $r + $dir[0];
-			$nC = $c + $dir[1];
-
-			if ($nR >= 0 && $nR < 6 && $nC >= 0 && $nC < 6) {
-				if ($this->plateau->getPiece($nR, $nC) !== null) {
-					$count++;
-				}
-			}
-		}
-		return $count;
-	}
-
-	/**
-	 * Effectue un déplacement si celui-ci est valide.
+	 * Effectue le déplacement (et la capture éventuelle).
+	 *
+	 * @param int $fromR
+	 * @param int $fromC
+	 * @param int $toR
+	 * @param int $toC
 	 */
 	public function movePiece(int $fromR, int $fromC, int $toR, int $toC): void
 	{
-		if (!$this->isValideMove($fromR, $fromC, $toR, $toC)) {
-			return;
+		if ($this->isValideMove($fromR, $fromC, $toR, $toC)) {
+			$piece = $this->plateau->getPiece($fromR, $fromC);
+			// Si une pièce est capturée, elle est simplement écrasée par setPiece
+			$this->plateau->setPiece($toR, $toC, $piece);
+			$this->plateau->setPiece($fromR, $fromC, null);
 		}
-		$piece = $this->plateau->getPiece($fromR, $fromC);
-		$this->plateau->setPiece($toR, $toC, $piece);
-		$this->plateau->setPiece($fromR, $fromC, null);
 	}
 
 	/**
-	 * Vérifie la victoire par blocage des mouvements.
-	 * Retourne true si le joueur de la couleur $color a GAGNÉ (donc si l'ADVERSAIRE est bloqué).
+	 * Vérifie la victoire par blocage.
+	 *
+	 * @param int $color Couleur du joueur qui POTENTIELLEMENT GAGNE (donc on vérifie si l'ADVERSAIRE est bloqué).
+	 * @return bool
 	 */
 	public function isBlockedWin(int $color): bool
 	{
-		$opponentColor = ($color === PieceCapaci::WHITE) ? PieceCapaci::BLACK : PieceCapaci::WHITE;
+		$opponentColor = ($color === Joueur::WHITE) ? Joueur::BLACK : Joueur::WHITE;
 
-		// Parcourir toutes les pièces de l'adversaire
-		for ($r = 0; $r < 6; $r++) {
-			for ($c = 0; $c < 6; $c++) {
-				$piece = $this->plateau->getPiece($r, $c);
+		// On cherche SI l'adversaire a au moins UN mouvement valide.
+		for ($r = 0; $r < $this->plateau->NBROWS; $r++) {
+			for ($c = 0; $c < $this->plateau->NBCOLS; $c++) {
+				$p = $this->plateau->getPiece($r, $c);
+				if ($p !== null && $p->getCouleur() === $opponentColor) {
+					// Test de tous les mouvements possibles depuis cette pièce
+					// Optimisation: tester seulement les directions valides et distances valides
 
-				// Si c'est une pièce adverse
-				if ($piece !== null && $piece->getCouleur() === $opponentColor) {
-					// Vérifier si elle a au moins UN mouvement valide
-					// On teste toutes les cases du plateau comme destination potentielle
-					// (Optimisation possible: tester seulement dans les 8 directions jusqu'à NB_VOISINS)
-
-					// Pour rester simple et robuste : on teste les destinations possibles selon les règles
 					$maxDist = $this->getCountNeighbors($r, $c);
 					if ($maxDist > 0) {
-						// Directions: N, NE, E, SE, S, SW, W, NW
-						$dirs = [
+						$directions = [
 							[-1, -1],
 							[-1, 0],
 							[-1, 1],
@@ -159,76 +130,89 @@ class ActionCapaci implements JsonSerializable
 							[1, 0],
 							[1, 1]
 						];
-
-						foreach ($dirs as $d) {
+						foreach ($directions as [$dr, $dc]) {
 							for ($k = 1; $k <= $maxDist; $k++) {
-								$nR = $r + $d[0] * $k;
-								$nC = $c + $d[1] * $k;
-
-								// Si on sort du plateau, inutile de continuer dans cette direction
-								if ($nR < 0 || $nR >= 6 || $nC < 0 || $nC >= 6) {
-									break;
-								}
+								$nR = $r + $dr * $k;
+								$nC = $c + $dc * $k;
 
 								if ($this->isValideMove($r, $c, $nR, $nC)) {
-									return false; // L'adversaire peut bouger, donc pas de victoire par blocage
+									return false; // L'adversaire peut bouger
 								}
+
+								// Si bloqué par obstacle, direction inutile (si on suppose pas de saut)
+								// Mais isValideMove gère ça. Optimisation possible ici.
 							}
 						}
 					}
 				}
 			}
 		}
-
-		// Si aucune pièce adverse n'a de mouvement valide
-		return true;
+		return true; // Adversaire bloqué
 	}
 
 	/**
-	 * Vérifie la victoire par élimination d'un type de pièce.
-	 * Retourne true si le joueur de la couleur $color a GAGNÉ (donc si l'adversaire n'a plus de Pierre OU plus de Feuille OU plus de Ciseaux).
+	 * Vérifie la victoire par type (extinction d'une espèce).
+	 *
+	 * @param int $color
+	 * @return bool
 	 */
 	public function isTypeWin(int $color): bool
 	{
-		$opponentColor = ($color === PieceCapaci::WHITE) ? PieceCapaci::BLACK : PieceCapaci::WHITE;
+		$opponentColor = ($color === Joueur::WHITE) ? Joueur::BLACK : Joueur::WHITE;
+		$pieces = $this->plateau->getPiecesByColor($opponentColor);
 
 		$hasPierre = false;
 		$hasFeuille = false;
 		$hasCiseaux = false;
 
-		for ($r = 0; $r < 6; $r++) {
-			for ($c = 0; $c < 6; $c++) {
-				$piece = $this->plateau->getPiece($r, $c);
-				if ($piece !== null && $piece->getCouleur() === $opponentColor) {
-					if ($piece->getType() === PieceCapaci::PIERRE)
-						$hasPierre = true;
-					if ($piece->getType() === PieceCapaci::FEUILLE)
-						$hasFeuille = true;
-					if ($piece->getType() === PieceCapaci::CISEAUX)
-						$hasCiseaux = true;
-				}
-			}
+		foreach ($pieces as $p) {
+			if ($p->getType() === PieceCapaci::PIERRE)
+				$hasPierre = true;
+			if ($p->getType() === PieceCapaci::FEUILLE)
+				$hasFeuille = true;
+			if ($p->getType() === PieceCapaci::CISEAUX)
+				$hasCiseaux = true;
 		}
 
-		// Si l'une des familles est complètement éliminée, c'est une victoire
-		if (!$hasPierre || !$hasFeuille || !$hasCiseaux) {
-			return true;
-		}
-
-		return false;
+		return !($hasPierre && $hasFeuille && $hasCiseaux);
 	}
 
 	/**
-	 * Vérifie si une capture est valide selon le système Chi-Fou-Mi.
+	 * Compte le nombre de voisins (adjacents orthogonaux).
+	 *
+	 * @param int $r
+	 * @param int $c
+	 * @return int
+	 */
+	private function getCountNeighbors(int $r, int $c): int
+	{
+		$count = 0;
+		$offsets = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+		foreach ($offsets as [$dr, $dc]) {
+			$nr = $r + $dr;
+			$nc = $c + $dc;
+			// On vérifie les bornes manuellement ou via getPiece safe
+			// Ici getPiece retourne PieceCapaci|null, et null si hors bornes (si on a mis le check)
+			// Mon getPiece refactorisé retourne null si hors bornes.
+			if ($this->plateau->getPiece($nr, $nc) !== null) {
+				$count++;
+			}
+		}
+		return $count;
+	}
+
+	/**
+	 * Vérifie si la capture est valide (Chi-Fou-Mi).
+	 *
+	 * @param PieceCapaci $attacker
+	 * @param PieceCapaci $target
+	 * @return bool
 	 */
 	private function isCaptureValide(PieceCapaci $attacker, PieceCapaci $target): bool
 	{
 		$a = $attacker->getType();
 		$t = $target->getType();
-
-		// Pierre (0) > Ciseaux (2)
-		// Ciseaux (2) > Feuille (1)
-		// Feuille (1) > Pierre (0)
 
 		if ($a === PieceCapaci::PIERRE && $t === PieceCapaci::CISEAUX)
 			return true;
@@ -238,20 +222,5 @@ class ActionCapaci implements JsonSerializable
 			return true;
 
 		return false;
-	}
-
-	public function jsonSerialize(): array
-	{
-		return [
-			// ActionCapaci est stateless (sauf dépendance plateau), 
-			// mais on peut vouloir sérialiser le plateau s'il est considéré comme état interne
-			// Habituellement on sérialise le plateau à part.
-			'plateau' => $this->plateau
-		];
-	}
-
-	public function jsonDeserialize(array $data): void
-	{
-		// Logique de désérialisation si nécessaire
 	}
 }

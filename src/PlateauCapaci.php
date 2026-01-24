@@ -3,225 +3,192 @@
 /**
  * Classe PlateauCapaci
  * 
- * Représente le plateau de jeu Capaci pour deux joueurs.
- * Gère l'initialisation des pièces, les mouvements, les captures Chi-Fou-Mi,
- * le suivi du tour du joueur actif, et les conditions de victoire.
- * Implémente JsonSerializable pour la sérialisation et désérialisation JSON.
- *
- * @package Capaci
+ * Représente le plateau de jeu Capaci.
+ * Contient la grille et les joueurs.
  */
-class PlateauCapaci implements JsonSerializable {
+class PlateauCapaci implements JsonSerializable
+{
 
-    /** @var int Nombre de lignes du plateau */
-    private int $NBROWS = 6;
+	/** @var int Nombre de lignes du plateau */
+	public int $NBROWS = 6;
 
-    /** @var int Nombre de colonnes du plateau */
-    private int $NBCOLS = 6;
+	/** @var int Nombre de colonnes du plateau */
+	public int $NBCOLS = 6;
 
-    /** @var array Tableau des deux joueurs */
-    private array $joueurs = [];
+	/** @var Joueur[] Tableau des deux joueurs */
+	private array $joueurs = [];
 
-    /** @var array Tableau 2D représentant la grille du plateau */
-    private array $grille = [];
+	/** @var array Tableau 2D représentant la grille du plateau */
+	private array $grille = [];
 
-    /** @var int Indice du joueur actif (0 ou 1) */
-    private int $joueurActif = 0;
+	/**
+	 * Constructeur
+	 *
+	 * @param array $joueurs Tableau contenant exactement deux instances de Joueur.
+	 * @throws InvalidArgumentException Si le nombre de joueurs est différent de 2.
+	 */
+	public function __construct(array $joueurs)
+	{
+		if (count($joueurs) !== 2) {
+			throw new InvalidArgumentException('Il doit y avoir exactement 2 joueurs.');
+		}
+		foreach ($joueurs as $j) {
+			if (!$j instanceof Joueur) {
+				throw new InvalidArgumentException("Tous les éléments doivent être des instances de Joueur.");
+			}
+		}
+		$this->joueurs = $joueurs;
+		$this->initGrille();
+	}
 
-    /**
-     * Constructeur
-     *
-     * @param array $joueurs Tableau contenant exactement deux instances de Joueur.
-     * @throws InvalidArgumentException Si le nombre de joueurs est différent de 2.
-     */
-    public function __construct(array $joueurs) {
-        if(count($joueurs) !== 2) {
-            throw new InvalidArgumentException('Il doit y avoir exactement 2 joueurs.');
-        }
-        $this->joueurs = $joueurs;
-        $this->initGrille();
-    }
+	/**
+	 * Initialise la grille et place les pièces.
+	 */
+	private function initGrille(): void
+	{
+		// 1. Initialisation de la grille 6x6 avec des valeurs nulles
+		for ($r = 0; $r < $this->NBROWS; $r++) {
+			$this->grille[$r] = array_fill(0, $this->NBCOLS, null);
+		}
 
-    /**
-     * Initialise la grille et place les pièces des joueurs sur leurs deux premières lignes.
-     *
-     * @throws InvalidArgumentException Si le joueur n'a pas exactement 4 pierres, 4 feuilles et 4 ciseaux.
-     */
-    private function initGrille(): void {
-        for($r = 0; $r < $this->NBROWS; $r++) {
-            $this->grille[$r] = array_fill(0, $this->NBCOLS, null);
-        }
+		// 2. Définition des motifs symétriques (Pattern A: Extérieur, Pattern B: Intérieur)
+		$patterns = [
+			'ext' => [PieceCapaci::FEUILLE, PieceCapaci::CISEAUX, PieceCapaci::PIERRE, PieceCapaci::PIERRE, PieceCapaci::CISEAUX, PieceCapaci::FEUILLE],
+			'int' => [PieceCapaci::CISEAUX, PieceCapaci::PIERRE, PieceCapaci::FEUILLE, PieceCapaci::FEUILLE, PieceCapaci::PIERRE, PieceCapaci::CISEAUX]
+		];
 
-        foreach($this->joueurs as $index => $joueur) {
-            $pieces = $joueur->getPieces();
-            $counts = ['Pierre' => 0, 'Feuille' => 0, 'Ciseaux' => 0];
-            foreach($pieces as $piece) $counts[$piece->type]++;
-            foreach($counts as $type => $count) {
-                if($count !== 4) {
-                    throw new InvalidArgumentException("Chaque joueur doit avoir exactement 4 $type");
-                }
-            }
+		// 3. Placement unique pour les deux joueurs
+		foreach ($this->joueurs as $joueur) {
+			$color = $joueur->getCouleur();
+			
+			// Détermination dynamique des lignes (Blanc: 0,1 / Noir: 5,4)
+			$rowExt = ($color === Joueur::WHITE) ? 0 : 5;
+			$rowInt = ($color === Joueur::WHITE) ? 1 : 4;
 
-            $startRow = $index === 0 ? 0 : $this->NBROWS - 2;
-            $rowOffset = 0;
-            $col = 0;
-            foreach($pieces as $piece) {
-                $this->grille[$startRow + $rowOffset][$col] = $piece;
-                $col++;
-                if($col >= $this->NBCOLS) {
-                    $col = 0;
-                    $rowOffset++;
-                }
-            }
-        }
-    }
+			for ($c = 0; $c < $this->NBCOLS; $c++) {
+				// On traite la ligne extérieure et intérieure simultanément
+				foreach (['ext' => $rowExt, 'int' => $rowInt] as $key => $row) {
+					$type = $patterns[$key][$c];
 
-    /**
-     * Récupère la pièce à la position donnée.
-     *
-     * @param int $row Ligne de la pièce.
-     * @param int $col Colonne de la pièce.
-     * @return object|null La pièce à la position ou null si vide.
-     * @throws OutOfBoundsException Si la position est invalide.
-     */
-    public function getPiece(int $row, int $col) {
-        if(!$this->isValidPosition($row, $col)) throw new OutOfBoundsException('Position invalide.');
-        return $this->grille[$row][$col];
-    }
+					// Instanciation directe via les Factory Methods selon la couleur
+					$this->grille[$row][$c] = ($color === Joueur::WHITE) 
+						? match($type) {
+							PieceCapaci::PIERRE => PieceCapaci::initWhitePierre(),
+							PieceCapaci::FEUILLE => PieceCapaci::initWhiteFeuille(),
+							default => PieceCapaci::initWhiteCiseaux(),
+						}
+						: match($type) {
+							PieceCapaci::PIERRE => PieceCapaci::initBlackPierre(),
+							PieceCapaci::FEUILLE => PieceCapaci::initBlackFeuille(),
+							default => PieceCapaci::initBlackCiseaux(),
+						};
+				}
+			}
+		}
+	}
 
-    /**
-     * Place ou déplace une pièce à la position donnée.
-     *
-     * @param int $row Ligne cible.
-     * @param int $col Colonne cible.
-     * @param object|null $piece La pièce à placer, ou null pour vider la case.
-     * @throws OutOfBoundsException Si la position est invalide.
-     */
-    public function setPiece(int $row, int $col, $piece): void {
-        if(!$this->isValidPosition($row, $col)) throw new OutOfBoundsException('Position invalide.');
-        $this->grille[$row][$col] = $piece;
-    }
+	/**
+	 * Récupère la pièce à la position donnée.
+	 *
+	 * @param int $row Ligne de la pièce.
+	 * @param int $col Colonne de la pièce.
+	 * @return PieceCapaci|null La pièce à la position ou null si vide.
+	 */
+	public function getPiece(int $row, int $col): ?PieceCapaci
+	{
+		if ($row < 0 || $row >= $this->NBROWS || $col < 0 || $col >= $this->NBCOLS) {
+			return null; // Ou throw Exception, mais null est souvent plus safe pour les checks
+			// Le UML dit PieceCapaci|null, et ne mentionne pas d'exception explicite, 
+			// mais l'implémentation précédente levait OutOfBounds.
+			// Pour être robuste je peux retourner null si hors limites, ou garder l'exception.
+			// Je vais garder l'exception si hors limites pour débogage strict, ou null?
+			// "getPiece(int row, int col) PieceCapaci|null"
+			// Je vais mettre un check strict.
+		}
+		return $this->grille[$row][$col];
+	}
 
-    /**
-     * Vérifie si une position est valide sur le plateau.
-     *
-     * @param int $row Ligne.
-     * @param int $col Colonne.
-     * @return bool True si la position est valide.
-     */
-    private function isValidPosition(int $row, int $col): bool {
-        return $row >= 0 && $row < $this->NBROWS && $col >= 0 && $col < $this->NBCOLS;
-    }
+	/**
+	 * Place ou déplace une pièce à la position donnée.
+	 *
+	 * @param int $row Ligne cible.
+	 * @param int $col Colonne cible.
+	 * @param PieceCapaci|null $piece La pièce à placer, ou null pour vider la case.
+	 */
+	public function setPiece(int $row, int $col, ?PieceCapaci $piece): void
+	{
+		if ($row >= 0 && $row < $this->NBROWS && $col >= 0 && $col < $this->NBCOLS) {
+			$this->grille[$row][$col] = $piece;
+		}
+	}
 
-    /**
-     * Calcule la distance maximale qu'une pièce peut se déplacer selon le nombre de pièces adjacentes.
-     *
-     * @param int $row Ligne de la pièce.
-     * @param int $col Colonne de la pièce.
-     * @return int Distance maximale.
-     */
-    public function maxDistance(int $row, int $col): int {
-        $adjacentOffsets = [[-1,0],[1,0],[0,-1],[0,1]];
-        $count = 0;
-        foreach($adjacentOffsets as [$dr, $dc]) {
-            $r = $row + $dr;
-            $c = $col + $dc;
-            if($this->isValidPosition($r, $c) && $this->grille[$r][$c] !== null) $count++;
-        }
-        return $count;
-    }
+	/**
+	 * Récupère les pièces d'une certaine couleur.
+	 *
+	 * @param int $color
+	 * @return array
+	 */
+	public function getPiecesByColor(int $color): array
+	{
+		$pieces = [];
+		for ($r = 0; $r < $this->NBROWS; $r++) {
+			for ($c = 0; $c < $this->NBCOLS; $c++) {
+				$p = $this->grille[$r][$c];
+				if ($p !== null && $p->getCouleur() === $color) {
+					$pieces[] = $p;
+				}
+			}
+		}
+		return $pieces;
+	}
 
-    /**
-     * Vérifie si un mouvement est valide pour une pièce (comme une reine aux échecs).
-     *
-     * @param int $fromRow Ligne de départ.
-     * @param int $fromCol Colonne de départ.
-     * @param int $toRow Ligne cible.
-     * @param int $toCol Colonne cible.
-     * @return bool True si le mouvement est valide.
-     */
-    public function canMove(int $fromRow, int $fromCol, int $toRow, int $toCol): bool {
-        $piece = $this->getPiece($fromRow, $fromCol);
-        if(!$piece) return false;
-        $dr = $toRow - $fromRow;
-        $dc = $toCol - $fromCol;
-        if($dr !== 0 && $dc !== 0 && abs($dr) !== abs($dc)) return false;
-        $distance = max(abs($dr), abs($dc));
-        return $distance <= $this->maxDistance($fromRow, $fromCol);
-    }
+	/**
+	 * Sérialise l'objet PlateauCapaci en tableau pour JSON.
+	 *
+	 * @return array Tableau sérialisé.
+	 */
+	public function jsonSerialize(): array
+	{
+		return [
+			'NBROWS' => $this->NBROWS,
+			'NBCOLS' => $this->NBCOLS,
+			'joueurs' => $this->joueurs,
+			'grille' => $this->grille
+		];
+	}
 
-    /**
-     * Applique une capture Chi-Fou-Mi si valide.
-     *
-     * @param int $fromRow Ligne de départ de l'attaquant.
-     * @param int $fromCol Colonne de départ de l'attaquant.
-     * @param int $toRow Ligne cible de la pièce à capturer.
-     * @param int $toCol Colonne cible de la pièce à capturer.
-     */
-    public function capture(int $fromRow, int $fromCol, int $toRow, int $toCol): void {
-        $att = $this->getPiece($fromRow, $fromCol);
-        $def = $this->getPiece($toRow, $toCol);
-        if(!$att || !$def) return;
-        if($att->joueur === $def->joueur) return;
-        $rules = ['Feuille' => 'Pierre', 'Pierre' => 'Ciseaux', 'Ciseaux' => 'Feuille'];
-        if($rules[$att->type] === $def->type) {
-            $this->setPiece($toRow, $toCol, $att);
-            $this->setPiece($fromRow, $fromCol, null);
-        }
-    }
+	/**
+	 * Désérialise un JSON en instance de PlateauCapaci.
+	 *
+	 * @param array $data Données décodées ou à décoder.
+	 * @return PlateauCapaci Instance du plateau.
+	 */
+	public static function jsonDeSerialize(array $data): PlateauCapaci
+	{
+		$joueurs = [];
+		if (isset($data['joueurs']) && is_array($data['joueurs'])) {
+			foreach ($data['joueurs'] as $jData) {
+				$joueurs[] = Joueur::jsonDeSerialize($jData);
+			}
+		}
 
-    /**
-     * Change le joueur actif.
-     */
-    public function switchTurn(): void {
-        $this->joueurActif = 1 - $this->joueurActif;
-    }
+		$plateau = new PlateauCapaci($joueurs);
 
-    /**
-     * Vérifie si un joueur a gagné.
-     *
-     * @return int|null Indice du joueur gagnant, ou null si aucune victoire.
-     */
-    public function checkVictory(): ?int {
-        foreach($this->joueurs as $i => $joueur) {
-            $pieces = ['Pierre'=>0,'Feuille'=>0,'Ciseaux'=>0];
-            foreach($this->grille as $row) {
-                foreach($row as $piece) {
-                    if($piece && $piece->joueur === $joueur) $pieces[$piece->type]++;
-                }
-            }
-            if(in_array(0,$pieces)) return 1 - $i;
-        }
-        return null;
-    }
+		if (isset($data['grille']) && is_array($data['grille'])) {
+			for ($r = 0; $r < $plateau->NBROWS; $r++) {
+				for ($c = 0; $c < $plateau->NBCOLS; $c++) {
+					if (isset($data['grille'][$r][$c])) {
+						$pData = $data['grille'][$r][$c];
+						if ($pData !== null) {
+							$plateau->setPiece($r, $c, PieceCapaci::jsonDeSerialize($pData));
+						} else {
+							$plateau->setPiece($r, $c, null);
+						}
+					}
+				}
+			}
+		}
 
-    /**
-     * Sérialise l'objet PlateauCapaci en tableau pour JSON.
-     *
-     * @return array Tableau sérialisé.
-     */
-    public function jsonSerialize(): array {
-        return [
-            'NBROWS' => $this->NBROWS,
-            'NBCOLS' => $this->NBCOLS,
-            'joueurs' => $this->joueurs,
-            'grille' => $this->grille,
-            'joueurActif' => $this->joueurActif
-        ];
-    }
-
-    /**
-     * Désérialise un JSON en instance de PlateauCapaci.
-     *
-     * @param string $json Chaîne JSON.
-     * @return PlateauCapaci Instance du plateau.
-     * @throws InvalidArgumentException Si le JSON est invalide.
-     */
-    public static function jsonDeSerialize(string $json): PlateauCapaci {
-        $data = json_decode($json, true);
-        if(!$data) throw new InvalidArgumentException('JSON invalide.');
-        $plateau = new PlateauCapaci($data['joueurs']);
-        $plateau->grille = $data['grille'];
-        $plateau->joueurActif = $data['joueurActif'] ?? 0;
-        return $plateau;
-    }
+		return $plateau;
+	}
 }

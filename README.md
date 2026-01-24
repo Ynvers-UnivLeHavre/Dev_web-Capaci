@@ -1,13 +1,13 @@
 # Capaci
 
-## Description
+## 🃏 Description
 
 **Capaci** est un jeu de stratégie abstrait pour deux joueurs, créé par **Christian Roullier**.  
 Il se joue sur un plateau de **6×6** et combine la réflexion positionnelle des échecs avec la logique circulaire du **Pierre–Feuille–Ciseaux**.
 
 ---
 
-## Matériel
+## 🎲 Matériel
 Chaque joueur (Blanc et Noir) dispose de **12 pièces** :
 
 - 4 Pierres
@@ -16,18 +16,23 @@ Chaque joueur (Blanc et Noir) dispose de **12 pièces** :
 
 ---
 
-## But du jeu
+## 🎯 But du jeu
 Le but du jeu Capaci est de remporter la partie en éliminant une famille complète de pièces adverses (Pierre, Feuille ou Ciseaux) ou en mettant l’adversaire dans une situation où il ne peut plus effectuer aucun coup valide.
 
 ---
 
-## Mise en place
+## 📊 Mise en place
 - Le jeu se déroule sur une grille de **6×6 cases**.
 - Chaque joueur place ses **12 pièces** sur ses **deux premières lignes** (2 rangées de 6).
+- **Disposition des pièces (symétrie miroir) :**
+  - **Ligne extérieure** (rangée 0 pour Blanc, 5 pour Noir) :  
+    Feuille - Ciseaux - Pierre - Pierre - Ciseaux - Feuille
+  - **Ligne intérieure** (rangée 1 pour Blanc, 4 pour Noir) :  
+    Ciseaux - Pierre - Feuille - Feuille - Pierre - Ciseaux
 
 ---
 
-## Déplacement des pièces
+## 📊 Déplacement des pièces
 Les joueurs jouent à tour de rôle. À son tour, un joueur déplace une seule pièce.
 
 ### Règles de déplacement
@@ -43,7 +48,7 @@ Chaque pièce (Pierre, Feuille ou Ciseaux) se déplace comme une reine aux éche
 
 ---
 
-## Captures – Système « Chi-Fou-Mi »
+## 📊 Captures – Système « Chi-Fou-Mi »
 Les prises suivent une logique:
 - une **Feuille** peut capturer une **Pierre** adverse,
 - un **Ciseaux** peut capturer une **Feuille** adverse,
@@ -82,58 +87,66 @@ La modélisation vise à garantir que seules des **instances valides** puissent 
 
 ```mermaid
 classDiagram
-	class PieceCapaci {
-		+int WHITE
-		+int BLACK
-		+int PIERRE
-		+int FEUILLE
-		+int CISEAUX
-		-int type
-		-int couleur
-		-__construct(type, couleur)
-		+getType()
-		+getCouleur()
-		+toString()
-		+jsonSerialize()
-		+jsonDeSerialize()
+	class PieceCapaci { 
+	    + int PIERRE
+		+ int FEUILLE
+		+ int CISEAUX
+		- int type
+		- int couleur
+		- __construct(int type, int couleur)
+        + getType() int
+        + getCouleur() int
+		+ static initWhitePierre() PieceCapaci$
+        + static initWhiteFeuille() PieceCapaci$
+        + static initWhiteCiseaux() PieceCapaci$
+        + static initBlackPierre() PieceCapaci$
+        + static initBlackFeuille() PieceCapaci$
+        + static initBlackCiseaux() PieceCapaci$
+        + jsonSerialize() array
+        + static jsonDeSerialize(array data) PieceCapaci
 	}
 
 	class Joueur {
-		-PieceCapaci[12] piecesCapacis
-		+bool win
-		+getPieceCapaci(pos)
-		+setPieceCapaci(pos, piece)
-		+initPiecesNoires()
-		+initPiecesBlanches()
-		+jsonSerialize()
-		+jsonDeSerialize()
+        + int WHITE$
+        + int BLACK$
+	    - int couleur
+		+ __construct(string pseudo, int couleur)
+		+ getCouleur() int
+        + getPseudo() string
+        + jsonSerialize() array
+        + static jsonDeSerialize(array data) Joueur
 	}
 
 	class PlateauCapaci {
-		+int NBROWS
-		+int NBCOLS
-		-Joueur[2] joueurs
-		+getPiece(row, col)
-		+setPiece(row, col, piece)
-		+jsonSerialize()
-		+jsonDeSerialize()
+		+ int NBROWS
+		+ int NBCOLS
+		- Joueur[2] joueurs
+        - array grille
+        + __construct(array joueurs)
+		- initGrille() void
+		+ getPiecesByColor(int color) array
+        + getPiece(int row, int col) PieceCapaci|null
+        + setPiece(int row, int col, PieceCapaci|null piece) void
+        + jsonSerialize() array
+        + static jsonDeSerialize(array data) PlateauCapaci
 	}
 
-	class ActionCapaci {
-		-PlateauCapaci plateau
-		+isValideMove(fromR, fromC, toR, toC)
-		+movePiece(fromR, fromC, toR, toC)
-        +isBlockedWin(color)
-        +isTypeWin(color)
-		+isCaptureValide(attacker, target)
-		+jsonSerialize()
-		+jsonDeSerialize()
-	}
+    class ActionCapaci {
+        - PlateauCapaci plateau
+        + __construct(PlateauCapaci plateau)
+        +isValideMove(int fromR, int fromC, int toR, int toC) bool
+        +movePiece(int fromR, int fromC, int toR, int toC) void
+        +isBlockedWin(int color) bool
+        +isTypeWin(int color) bool
+        -getCountNeighbors(int r, int c) int
+        -isCaptureValide(PieceCapaci attacker, PieceCapaci target) bool 
+        }
 
-	PlateauCapaci "1" --> "2" Joueur
-	Joueur "1" --> "0..12" PieceCapaci
-	ActionCapaci "1" --> "1" PlateauCapaci
+	PlateauCapaci "1" -- "2" Joueur : contient
+    PlateauCapaci "1" --* "0..24" PieceCapaci : possède
+    ActionCapaci "1" --> "1" PlateauCapaci : arbitre
 ```
+
 ## Classe `PieceCapaci`
 
 La classe `PieceCapaci` représente **l’unité fondamentale du jeu Capaci**, c’est-à-dire un **pion individuel**.
@@ -194,21 +207,16 @@ Ces fonctionnalités permettent :
 ---
 ## Classe `Joueur`
 
-Cette classe est un conteneur spécialisé, conçu pour manipuler efficacement des collections de pièces.  
-Elle sert à représenter des ensembles de pièces, tels que l’inventaire complet d’un joueur ou les pièces situées sur une ligne du plateau.
+La classe `Joueur` représente un **participant** à la partie. 
+Elle est simple et immuable en ce qui concerne ses propriétés identitaires.
 
-**Implémentation d’Interfaces :**  
-En implémentant **ArrayAccess** et **Countable**, cette classe permet d'être manipulée de manière similaire à un tableau PHP natif (accès par indice, comptage des éléments), tout en conservant les avantages de la programmation orientée objet.
+### Responsabilités
+Elle stocke principalement :
+- Le **pseudo** du joueur.
+- La **couleur** de ses pièces (Blanc ou Noir).
 
-**Initialisation des Joueurs :**  
-Elle propose des méthodes statiques comme initPiecesNoires() et initPiecesBlanches().  
-Ces méthodes sont responsables de la génération automatique des 12 pièces de départ pour chaque joueur (4 Pierres, 4 Feuilles, 4 Ciseaux), assurant ainsi une configuration initiale correcte et conforme aux règles.
-
-**Rôle Fonctionnel :**  
-Ce conteneur facilite les opérations telles que le retrait des pièces. Il est également essentiel pour le comptage des pièces restantes par type, une fonctionnalité cruciale pour la vérification de l’une des conditions de victoire du jeu Capaci.
-
-**Sérialisation JSON :**  
-Similaire à PieceCapaci, elle inclut `jsonSerialize()` et `jsonDeSerialize()` pour permettre la persistance de l'état des collections de pièces.
+### Sérialisation JSON
+Comme les autres classes métiers, elle implémente `JsonSerializable` via `jsonSerialize()` et `jsonDeSerialize()` pour faciliter la sauvegarde et la transmission des données du joueur.
 
 ---
 
@@ -228,17 +236,19 @@ Elle représente le plateau sur lequel les pièces sont placées et déplacées.
 - Ces dimensions sont fixes et respectent les règles du jeu Capaci.
 
 ### Structure de stockage
-- Attribut interne : `#joueurs`
+- Attribut interne : `joueurs` (privé)
 - Type : tableau d’objets **`Joueur`**
-- Chaque élément du tableau représente **un des deux joueurs** (Blanc ou Noir).
-- Le plateau délègue la gestion des pièces à ces objets `Joueur`.
+- Attribut interne : `grille` (privé)
+- Structure : tableau 2D (6x6) contenant des objets `PieceCapaci` ou `null`.
+
+### Initialisation
+Le plateau est responsable de l'initialisation de la grille via la méthode privée `initGrille()`. C'est cette méthode qui instancie et place les pièces (Pierre, Feuille, Ciseaux) aux positions de départ selon les nouveaux motifs "Cheops".
 
 ### Accès et manipulation des cases
 - Méthodes principales :  
   - `getPiece(rowNum, colNum)` : récupère la pièce à la position spécifiée.  
   - `setPiece(rowNum, colNum, piece)` : place ou retire une pièce à la position spécifiée.  
 - Ces méthodes effectuent **des vérifications des limites du plateau** pour éviter les accès hors tableau.
-
 
 
 ### Sérialisation JSON
