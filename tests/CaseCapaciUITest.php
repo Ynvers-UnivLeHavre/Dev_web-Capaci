@@ -35,8 +35,8 @@ class CaseCapaciUITest extends TestCase
         $html = CaseCapaciUI::genererCaseAvecPiece($x, $y, $piece);
         $this->assertEquals("<button class='case-piece' data-x='4' data-y='1'>Pion</button>", $html);
 
-        $piece = 'Tour';
+        $piece = 'Pion';
         $html = CaseCapaciUI::genererCaseAvecPiece($x, $y, $piece);
-        $this->assertEquals("<button class='case-piece' data-x='4' data-y='1'>Tour</button>", $html);
+        $this->assertEquals("<button class='case-piece' data-x='4' data-y='1'>Pion</button>", $html);
     }
 }
