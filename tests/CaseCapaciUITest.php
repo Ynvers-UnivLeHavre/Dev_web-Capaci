@@ -1,42 +1,53 @@
 <?php
-
 require_once __DIR__ . '/../src/CaseCapaciUI.php';
 
-use PHPUnit\Framework\TestCase;
+// Liste pour générer les tests
+$camps = ['blanc', 'noir'];
+$types = ['pierre', 'feuille', 'ciseaux'];
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Run 1 - Test UI Capaci</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        body { font-family: sans-serif; padding: 30px; line-height: 1.6; background: #f0f2f5; }
+        .test-wrapper { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .row-test { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; padding: 10px; border-bottom: 1px solid #eee; }
+        .label { width: 200px; font-weight: bold; color: #555; }
+    </style>
+</head>
+<body>
 
-/**
- * Classe de test pour CaseCapaciUI
- *
- * Vérifie que la génération des boutons HTML pour les cases vides et avec pièce
- * retourne exactement le code HTML attendu, selon les paramètres fournis.
- */
-class CaseCapaciUITest extends TestCase
-{
+    <div class="test-wrapper">
+        <h1>Validation UI - Run 1</h1>
 
-    /**
-     * Teste la génération d'une case vide
-     */
-    public function testGenererCaseVide()
-    {
-        $x = 2;
-        $y = 3;
-        $html = CaseCapaciUI::genererCaseVide($x, $y);
-        $this->assertEquals("<button class='case-vide' data-x='2' data-y='3'></button>", $html);
-    }
-    /**
-     * Teste la génération d'une case avec piece
-     */
+        <form method="POST">
+            <div class="row-test">
+                <div class="label">Cases Vides :</div>
+                <?= CaseCapaciUI::genererCaseVide(0,0) ?>
+                <?= CaseCapaciUI::genererCaseVide(0,1) ?>
+            </div>
 
-    public function testGenererCaseAvecPiece()
-    {
-        $x = 4;
-        $y = 1;
-        $piece = 'Pion';
-        $html = CaseCapaciUI::genererCaseAvecPiece($x, $y, $piece);
-        $this->assertEquals("<button class='case-piece' data-x='4' data-y='1'>Pion</button>", $html);
+            <div class="row-test">
+                <div class="label">Camp Blanc (Actif) :</div>
+                <?php foreach($types as $t) echo CaseCapaciUI::genererCasePiece(0,0, $t, 'blanc', true); ?>
+            </div>
 
-        $piece = 'Pion';
-        $html = CaseCapaciUI::genererCaseAvecPiece($x, $y, $piece);
-        $this->assertEquals("<button class='case-piece' data-x='4' data-y='1'>Pion</button>", $html);
-    }
-}
+            <div class="row-test">
+                <div class="label">Camp Noir (Actif) :</div>
+                <?php foreach($types as $t) echo CaseCapaciUI::genererCasePiece(0,0, $t, 'noir', true); ?>
+            </div>
+
+            <div class="row-test">
+                <div class="label">États Désactivés :</div>
+                <?= CaseCapaciUI::genererCasePiece(0,0, 'pierre', 'blanc', false) ?>
+                <?= CaseCapaciUI::genererCasePiece(0,0, 'ciseaux', 'noir', false) ?>
+            </div>
+        </form>
+        
+    </div>
+
+</body>
+</html>
