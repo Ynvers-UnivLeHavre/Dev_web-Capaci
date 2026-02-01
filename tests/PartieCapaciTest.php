@@ -2,10 +2,7 @@
 
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../src/PartieCapaci.php';
-require_once __DIR__ . '/../src/Joueur.php';
-require_once __DIR__ . '/../src/PlateauCapaci.php';
-require_once __DIR__ . '/../src/PieceCapaci.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 class PartieCapaciTest extends TestCase
 {
