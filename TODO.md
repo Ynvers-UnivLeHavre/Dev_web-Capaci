@@ -1,6 +1,7 @@
-# TODO List
+# TODO List - Étape 3 (Répartition Front/Back sur 4 pers.)
 
-- [ ] Valider la strucuture actuelle du projet par le prof (Nathan)
-- [ ] Run 1 : Brinda
-- [ ] Run 2 : (Nathan et Djibril)
-- [ ] Run 3 : Mamadou
+## 🔧 Équipe Backend (Nathan & Brinda)
+- Refactorer le projet (faire les corrections du prof, les tests unitaires, etc)
+
+## 🎨 Équipe Frontend (Djibril & Mamadou)
+- A definir par les membres
