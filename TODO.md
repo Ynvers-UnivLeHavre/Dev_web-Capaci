@@ -1,4 +1,4 @@
-# TODO List - Étape 3 (Répartition Front/Back sur 4 pers.)
+# TODO List - Étape 3
 
 ## 🔧 Équipe Backend (Nathan & Brinda)
 - Refactorer le projet (faire les corrections du prof, les tests unitaires, etc)
