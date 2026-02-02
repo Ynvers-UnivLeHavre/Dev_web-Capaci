@@ -137,31 +137,45 @@ HTML;
 	 * La pièce sélectionnée est en (xOrig, yOrig).
 	 */
 	public static function genererPageFinTour(PartieCapaci $partie, int $xOrig, int $yOrig): string
-	{
-		$html = self::genererEnTete("Choix destination");
-		$html .= "<div class='message'>Choisissez la case de destination.</div>";
+{
+    $html = self::genererEnTete("Choix destination");
+    $html .= "<div class='message'>Choisissez la case de destination.</div>";
 
-		$html .= '<form method="POST" action="">';
-		$html .= '<input type="hidden" name="action" value="choix_destination">';
-		$html .= '<input type="hidden" name="x_orig" value="' . $xOrig . '">';
-		$html .= '<input type="hidden" name="y_orig" value="' . $yOrig . '">';
+    $html .= '<form method="POST" action="">';
+    $html .= '<input type="hidden" name="action" value="choix_destination">';
+    $html .= '<input type="hidden" name="x_orig" value="' . $xOrig . '">';
+    $html .= '<input type="hidden" name="y_orig" value="' . $yOrig . '">';
 
-		$html .= self::genererPlateauHTML($partie, function ($x, $y, $piece) use ($xOrig, $yOrig) {
-			// La pièce sélectionnée reste active (pour annuler/changer ?)
-			if ($x === $xOrig && $y === $yOrig)
-				return true;
+    $joueurActif = $partie->getJoueurActif();
 
-			// Les cases vides sont des destinations potentielles
-			if ($piece === null)
-				return true;
+    $html .= self::genererPlateauHTML(
+        $partie,
+        function ($x, $y, $piece) use ($xOrig, $yOrig, $joueurActif) {
 
-			return false; // Les autres pièces ne sont pas cliquables (simplification)
-		});
+            // La pièce sélectionnée reste cliquable
+            if ($x === $xOrig && $y === $yOrig) {
+                return true;
+            }
 
-		$html .= '</form>';
-		$html .= self::genererPiedDePage();
-		return $html;
-	}
+            // Case vide → déplacement simple
+            if ($piece === null) {
+                return true;
+            }
+
+            // Pièce adverse → capture possible
+            if ($piece->getCouleur() !== $joueurActif->getCouleur()) {
+                return true;
+            }
+
+            // Pièce alliée → interdite
+            return false;
+        }
+    );
+
+    $html .= '</form>';
+    $html .= self::genererPiedDePage();
+    return $html;
+}
 
 	/**
 	 * Page 3: Confirmation du déplacement.
