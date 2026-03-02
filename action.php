@@ -39,9 +39,19 @@ switch ($etat) {
 	case 'CHOIX_DESTINATION':
 		if ($action === 'choix_destination' && isset($_POST['coords'])) {
 			[$xDest, $yDest] = array_map('intval', explode(',', $_POST['coords']));
-			$_SESSION['x_dest'] = $xDest;
-			$_SESSION['y_dest'] = $yDest;
-			$_SESSION['etat'] = 'CONFIRMATION';
+
+			// Si on clique sur une autre de nos pièces, on change la sélection
+			$pieceCliquee = $partie->getPlateau()->getPiece($yDest, $xDest);
+			if ($pieceCliquee && $pieceCliquee->getCouleur() === $partie->getJoueurActif()->getCouleur()) {
+				$_SESSION['x_orig'] = $xDest;
+				$_SESSION['y_orig'] = $yDest;
+				$_SESSION['etat'] = 'CHOIX_DESTINATION';
+			} else {
+				// Sinon, c'est une destination normale
+				$_SESSION['x_dest'] = $xDest;
+				$_SESSION['y_dest'] = $yDest;
+				$_SESSION['etat'] = 'CONFIRMATION';
+			}
 		} else {
 			$_SESSION['etat'] = 'CHOIX_PIECE';
 		}

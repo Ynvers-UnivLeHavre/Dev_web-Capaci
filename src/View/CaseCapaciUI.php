@@ -105,6 +105,14 @@ class CaseCapaciUI
 				return true;
 			}
 
+			// NOUVEAUTÉ : rendre cliquables AUSSI les autres pièces du joueur qui peuvent bouger, pour changer d'avis
+			if ($piece !== null && $piece->getCouleur() === $joueurActif->getCouleur()) {
+				if ($actionCapaci) {
+					return $actionCapaci->hasPossibleMoves($y, $x);
+				}
+				return true;
+			}
+
 			return false;
 		}
 
