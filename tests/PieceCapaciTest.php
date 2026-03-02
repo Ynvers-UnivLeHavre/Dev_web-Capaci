@@ -1,10 +1,11 @@
 <?php
 
-namespace tests;
+namespace App\Tests;
 
+use App\Model\PieceCapaci;
+use App\Model\Joueur;
 use PHPUnit\Framework\TestCase;
-use PieceCapaci;
-use Joueur;
+
 
 class PieceCapaciTest extends TestCase
 {

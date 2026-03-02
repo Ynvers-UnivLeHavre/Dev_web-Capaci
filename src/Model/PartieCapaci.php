@@ -1,5 +1,10 @@
 <?php
 
+namespace App\Model;
+
+use JsonSerializable;
+use InvalidArgumentException;
+
 /**
  * Classe PartieCapaci
  *

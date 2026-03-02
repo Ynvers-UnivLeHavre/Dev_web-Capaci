@@ -1,5 +1,10 @@
 <?php
 
+namespace App\View;
+
+use App\Model\PartieCapaci;
+use App\Model\Joueur;
+
 /**
  * Classe CapaciUIGenerator
  * Responsable de la génération des pages HTML complètes du jeu.

@@ -1,5 +1,9 @@
 <?php
 
+namespace App\Model;
+
+use JsonSerializable;
+
 /**
  * Classe PieceCapaci
  *

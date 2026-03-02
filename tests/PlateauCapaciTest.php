@@ -1,12 +1,13 @@
 <?php
 
-namespace tests;
+namespace App\Tests;
 
-use PHPUnit\Framework\TestCase;
-use PlateauCapaci;
-use Joueur;
-use PieceCapaci;
+use App\Model\PlateauCapaci;
+use App\Model\Joueur;
+use App\Model\PieceCapaci;
 use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
 
 class PlateauCapaciTest extends TestCase
 {

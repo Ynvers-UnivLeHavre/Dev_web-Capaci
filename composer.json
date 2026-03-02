@@ -1,7 +1,9 @@
 {
     "name": "projet-web/projet_capaci",
     "autoload": {
-        "classmap": ["src/"]
+        "psr-4": {
+            "App\\": "src/"
+        }
     },
     "authors": [
         {

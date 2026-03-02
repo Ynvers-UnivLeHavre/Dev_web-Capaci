@@ -1,6 +1,12 @@
 <?php
 
+namespace App\Tests;
+
+use App\View\CapaciUIGenerator;
+use App\Model\PartieCapaci;
+use App\Model\Joueur;
 use PHPUnit\Framework\TestCase;
+
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

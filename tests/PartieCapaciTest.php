@@ -1,5 +1,10 @@
 <?php
 
+namespace App\Tests;
+
+use App\Model\PartieCapaci;
+use App\Model\PlateauCapaci;
+use App\Model\Joueur;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../vendor/autoload.php';

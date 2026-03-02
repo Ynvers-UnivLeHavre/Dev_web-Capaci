@@ -1,5 +1,10 @@
 <?php
 
+namespace App\Model;
+
+use JsonSerializable;
+use InvalidArgumentException;
+
 /**
  * Classe PlateauCapaci
  * 
@@ -60,7 +65,7 @@ class PlateauCapaci implements JsonSerializable
 		// 3. Placement unique pour les deux joueurs
 		foreach ($this->joueurs as $joueur) {
 			$color = $joueur->getCouleur();
-			
+
 			// Détermination dynamique des lignes (Blanc: 0,1 / Noir: 5,4)
 			$rowExt = ($color === Joueur::WHITE) ? 0 : 5;
 			$rowInt = ($color === Joueur::WHITE) ? 1 : 4;
@@ -71,13 +76,13 @@ class PlateauCapaci implements JsonSerializable
 					$type = $patterns[$key][$c];
 
 					// Instanciation directe via les Factory Methods selon la couleur
-					$this->grille[$row][$c] = ($color === Joueur::WHITE) 
-						? match($type) {
+					$this->grille[$row][$c] = ($color === Joueur::WHITE)
+						? match ($type) {
 							PieceCapaci::PIERRE => PieceCapaci::initWhitePierre(),
 							PieceCapaci::FEUILLE => PieceCapaci::initWhiteFeuille(),
 							default => PieceCapaci::initWhiteCiseaux(),
 						}
-						: match($type) {
+						: match ($type) {
 							PieceCapaci::PIERRE => PieceCapaci::initBlackPierre(),
 							PieceCapaci::FEUILLE => PieceCapaci::initBlackFeuille(),
 							default => PieceCapaci::initBlackCiseaux(),

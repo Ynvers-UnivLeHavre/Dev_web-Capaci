@@ -1,4 +1,9 @@
 <?php
+
+namespace App\View;
+
+use App\Model\PieceCapaci;
+use App\Model\Joueur;
 /**
  * Classe CaseCapaciUI
  * Responsable de la génération du code HTML des composants du plateau.

@@ -7,15 +7,13 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-/* ===== Chargement des classes ===== */
-require_once __DIR__ . '/src/Model/Joueur.php';
-require_once __DIR__ . '/src/Model/PieceCapaci.php';
-require_once __DIR__ . '/src/Model/PlateauCapaci.php';
-require_once __DIR__ . '/src/Model/PartieCapaci.php';
-require_once __DIR__ . '/src/Model/ActionCapaci.php';
+/* ===== Chargement de l'autoloader ===== */
+require_once __DIR__ . '/vendor/autoload.php';
 
-require_once __DIR__ . '/src/View/CaseCapaciUI.php';
-require_once __DIR__ . '/src/View/CapaciUIGenerator.php';
+use App\Model\Joueur;
+use App\Model\PartieCapaci;
+use App\Model\ActionCapaci;
+use App\View\CapaciUIGenerator;
 
 /* ===== Session ===== */
 session_start();
