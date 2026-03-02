@@ -1,22 +1,18 @@
 <?php
-/**
- * Point d'entrée unique – Jeu Capaci
- * Affichage
- */
+/* =======================================================
+ * ROUTEUR D'AFFICHAGE PRINCIPAL (GET)
+ * ======================================================= */
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-/* ===== Chargement de l'autoloader ===== */
 require_once __DIR__ . '/vendor/autoload.php';
 
-use App\Model\PartieCapaci;
 use App\View\CapaciUIGenerator;
+use App\Model\PDOCapaci;
+use App\Model\PartieCapaci;
 
 /* ===== Session ===== */
 session_start();
 
-// Gestion du redémarrage (explicite via ?restart=1)
+// Gestion du redémarrage/déconnexion d'urgence
 if (isset($_GET['restart'])) {
 	session_unset();
 	session_destroy();
@@ -24,47 +20,78 @@ if (isset($_GET['restart'])) {
 	exit;
 }
 
-/* ===== Initialisation de la partie ===== */
-if (!isset($_SESSION['partie'])) {
-	$_SESSION['partie'] = new PartieCapaci("Joueur Blanc", "Joueur Noir");
-	$_SESSION['etat'] = 'CHOIX_PIECE';
+// 1. Protection : redirection vers login si non identifié
+if (!isset($_SESSION['joueur'])) {
+	$erreur = $_SESSION['erreur_login'] ?? '';
+	unset($_SESSION['erreur_login']);
+	echo CapaciUIGenerator::genererPageLogin($erreur);
+	exit;
 }
 
-$partie = $_SESSION['partie'];
-$etat = $_SESSION['etat'];
+$joueurActuel = $_SESSION['joueur'];
+$pdoCapaci = PDOCapaci::getInstance();
 
-$htmlOutput = '';
+// 2. Affichage du Salon (Home) par défaut, si pas d'ID de partie
+if (!isset($_GET['id'])) {
+	$enAttente = $pdoCapaci->getPartiesEnAttente();
+	$enCours = $pdoCapaci->getPartiesEnCours($joueurActuel);
+	$terminees = $pdoCapaci->getPartiesTerminees($joueurActuel);
 
-switch ($etat) {
+	echo CapaciUIGenerator::genererPageHome($enAttente, $enCours, $terminees, $joueurActuel->getPseudo());
+	exit;
+}
+
+// 3. Affichage d'une Partie spécifique
+$id_partie = (int) $_GET['id'];
+$partieRow = $pdoCapaci->getPartieById($id_partie);
+
+if (!$partieRow) {
+	echo "<p>Partie introuvable. <a href='index.php'>Retour au salon</a></p>";
+	exit;
+}
+
+// Reconstruire l'objet PartieCapaci depuis le JSON en BD
+$partie = PartieCapaci::jsonDeSerialize(json_decode($partieRow['json_data'], true));
+$etatPartieBDD = $partieRow['etat_partie'];
+
+// Gérer l'état local du tour (pour la sélection de la destination)
+// Si le joueur est inactif ou si c'est fini, on montre juste le plateau
+$estJoueurActif = ($joueurActuel->getPseudo() === $partie->getJoueurActif()->getPseudo());
+$etatTour = $_SESSION['etat_tour'] ?? 'CHOIX_PIECE'; // CHOIX_PIECE, CHOIX_DESTINATION, CONFIRMATION
+
+if ($etatPartieBDD === 'ATTENTE') {
+	echo "<p>En attente d'un adversaire... <a href='index.php'>Retour au salon</a></p>";
+	echo CapaciUIGenerator::genererPageDebutTour($partie); // Mode lecture seule via CSS possible
+	exit;
+}
+
+if ($etatPartieBDD === 'TERMINEE') {
+	$gagnantRow = $pdoCapaci->getPartieById($id_partie);
+	// On triche un peu en reconstruisant un joueur gagnant temporaire
+	$gagnantPseudo = $gagnantRow['gagnant'] ?? 'Inconnu';
+	$gagnant = new \App\Model\Joueur($gagnantPseudo, 0);
+	echo CapaciUIGenerator::genererPageVictoire($partie, $gagnant);
+	exit;
+}
+
+// --- Partie en Cours (EN_COURS) ---
+if (!$estJoueurActif) {
+	echo "<p>Au tour de l'adversaire de jouer... <a href='index.php'>Retour au salon</a></p>";
+	echo CapaciUIGenerator::genererPageDebutTour($partie);
+	exit;
+}
+
+// C'est à notre tour
+switch ($etatTour) {
 	case 'CHOIX_PIECE':
-		$htmlOutput = CapaciUIGenerator::genererPageDebutTour($partie);
+		echo CapaciUIGenerator::genererPageDebutTour($partie);
 		break;
-
 	case 'CHOIX_DESTINATION':
-		// x_orig et y_orig devraient être dans la session si on est ici
-		$htmlOutput = CapaciUIGenerator::genererPageFinTour($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0);
+		echo CapaciUIGenerator::genererPageFinTour($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0);
 		break;
-
 	case 'CONFIRMATION':
-		$htmlOutput = CapaciUIGenerator::genererPageConfirmation(
-			$partie,
-			$_SESSION['x_orig'] ?? 0,
-			$_SESSION['y_orig'] ?? 0,
-			$_SESSION['x_dest'] ?? 0,
-			$_SESSION['y_dest'] ?? 0
-		);
+		echo CapaciUIGenerator::genererPageConfirmation($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0, $_SESSION['x_dest'] ?? 0, $_SESSION['y_dest'] ?? 0);
 		break;
-
-	case 'VICTOIRE':
-		$htmlOutput = CapaciUIGenerator::genererPageVictoire(
-			$partie,
-			$_SESSION['gagnant']
-		);
-		break;
-
 	default:
-		$_SESSION['etat'] = 'CHOIX_PIECE';
-		$htmlOutput = CapaciUIGenerator::genererPageDebutTour($partie);
+		echo CapaciUIGenerator::genererPageDebutTour($partie);
 }
-
-echo $htmlOutput;

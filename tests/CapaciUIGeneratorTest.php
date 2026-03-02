@@ -40,7 +40,7 @@ class CapaciUIGeneratorTest extends TestCase
 	public function testGenererPageFinTour()
 	{
 		// Supposons qu'Alice a sélectionné sa pièce en (0,0) (qui est une de ses pièces)
-		$html = CapaciUIGenerator::genererPageFinTour($this->partie, 0, 0);
+		$html = CapaciUIGenerator::genererPageFinTour($this->partie, 0, 0, 1);
 
 		$this->assertStringContainsString("Choix destination", $html);
 		$this->assertStringContainsString('name="action" value="choix_destination"', $html);
@@ -59,7 +59,7 @@ class CapaciUIGeneratorTest extends TestCase
 
 	public function testGenererPageConfirmation()
 	{
-		$html = CapaciUIGenerator::genererPageConfirmation($this->partie, 0, 0, 1, 0);
+		$html = CapaciUIGenerator::genererPageConfirmation($this->partie, 0, 0, 1, 0, 1);
 
 		$this->assertStringContainsString("Confirmation", $html);
 		$this->assertStringContainsString("De (0, 0) vers (1, 0)", $html);
@@ -74,6 +74,6 @@ class CapaciUIGeneratorTest extends TestCase
 
 		$this->assertStringContainsString("Victoire !", $html);
 		$this->assertStringContainsString("Alice", $html);
-		$this->assertStringContainsString("Rejouer", $html);
+		$this->assertStringContainsString("Retour au salon", $html);
 	}
 }

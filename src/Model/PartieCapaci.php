@@ -96,6 +96,14 @@ class PartieCapaci implements JsonSerializable
 	}
 
 	/**
+	 * Remplace le joueur 2 (utile lorsqu'un adversaire rejoint une partie en attente).
+	 */
+	public function setJoueur2(Joueur $joueur2): void
+	{
+		$this->joueur2 = $joueur2;
+	}
+
+	/**
 	 * Retourne l'état de la partie.
 	 *
 	 * @return string

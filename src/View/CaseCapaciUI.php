@@ -136,16 +136,10 @@ class CaseCapaciUI
 
 		$classAttr = "case case-vide" . ($extraClass !== '' ? " $extraClass" : "");
 
-		return sprintf(
-			'<button type="submit" name="coords" value="%d,%d" class="%s" title="Case vide (%d,%d)" %s style="%s"></button>',
-			$x,
-			$y,
-			$classAttr,
-			$x,
-			$y,
-			$disabled,
-			$style
-		);
+		ob_start();
+		$piece = null;
+		require __DIR__ . '/../../public/html/case.php';
+		return ob_get_clean();
 	}
 
 	/**
@@ -188,18 +182,8 @@ class CaseCapaciUI
 
 		$disabled = $active ? '' : 'disabled';
 
-		return sprintf(
-			'<button type="submit" name="coords" value="%d,%d" class="case piece-%s %s" title="%s %s (%d,%d)" %s><span class="piece-icon">%s</span></button>',
-			$x,
-			$y,
-			$campClass,
-			$classeEtat,
-			$campNom,
-			$typeNom,
-			$x,
-			$y,
-			$disabled,
-			$visuel
-		);
+		ob_start();
+		require __DIR__ . '/../../public/html/case.php';
+		return ob_get_clean();
 	}
 }

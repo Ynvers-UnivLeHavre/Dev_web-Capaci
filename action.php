@@ -1,38 +1,81 @@
 <?php
-/**
- * Contrôleur des actions – Jeu Capaci
- * Traitement des requêtes POST et machine à état
- */
-
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
 require_once __DIR__ . '/vendor/autoload.php';
 
 use App\Model\PartieCapaci;
 use App\Model\ActionCapaci;
+use App\Model\PDOCapaci;
 
 session_start();
 
-// Si la session n'est pas initialisée ou si ce n'est pas une requête POST, on redirige vers l'accueil
-if (!isset($_SESSION['partie']) || !isset($_POST['action'])) {
+$action = $_POST['action'] ?? ($_GET['action'] ?? null);
+$pdo = PDOCapaci::getInstance();
+
+// 1. Actions Hors-Partie
+if ($action === 'login') {
+	$pseudo = trim($_POST['pseudo'] ?? '');
+	if (empty($pseudo)) {
+		$_SESSION['erreur_login'] = "Pseudo invalide.";
+	} else {
+		$_SESSION['joueur'] = $pdo->logInOrCreateJoueur($pseudo);
+	}
 	header("Location: index.php");
 	exit;
 }
 
-$partie = $_SESSION['partie'];
-$etat = $_SESSION['etat'] ?? 'CHOIX_PIECE';
-$action = $_POST['action'];
+if ($action === 'logout') {
+	session_unset();
+	session_destroy();
+	header("Location: index.php");
+	exit;
+}
 
+if (!isset($_SESSION['joueur'])) {
+	header("Location: index.php");
+	exit;
+}
+
+$joueurActuel = $_SESSION['joueur'];
+
+if ($action === 'creer_partie') {
+	$id = $pdo->creerPartieEnAttente($joueurActuel);
+	header("Location: index.php?id=" . $id);
+	exit;
+}
+
+if ($action === 'rejoindre_partie') {
+	$id_partie = (int) $_POST['id_partie'];
+	$pdo->rejoindrePartie($id_partie, $joueurActuel);
+	// On redémarre la machine à états pour le nouveau tour
+	$_SESSION['etat_tour'] = 'CHOIX_PIECE';
+	header("Location: index.php?id=" . $id_partie);
+	exit;
+}
+
+// 2. Actions en cours de Partie
+$id_partie = (int) ($_POST['id_partie'] ?? 0);
+if ($id_partie <= 0) {
+	header("Location: index.php");
+	exit;
+}
+
+$partieRow = $pdo->getPartieById($id_partie);
+if (!$partieRow) {
+	header("Location: index.php");
+	exit;
+}
+
+$partie = PartieCapaci::jsonDeSerialize(json_decode($partieRow['json_data'], true));
 $actionCapaci = new ActionCapaci($partie->getPlateau());
 
-switch ($etat) {
+$etatTour = $_SESSION['etat_tour'] ?? 'CHOIX_PIECE';
+
+switch ($etatTour) {
 	case 'CHOIX_PIECE':
 		if ($action === 'selection_piece' && isset($_POST['coords'])) {
 			[$x, $y] = array_map('intval', explode(',', $_POST['coords']));
 			$_SESSION['x_orig'] = $x;
 			$_SESSION['y_orig'] = $y;
-			$_SESSION['etat'] = 'CHOIX_DESTINATION';
+			$_SESSION['etat_tour'] = 'CHOIX_DESTINATION';
 		}
 		break;
 
@@ -40,53 +83,57 @@ switch ($etat) {
 		if ($action === 'choix_destination' && isset($_POST['coords'])) {
 			[$xDest, $yDest] = array_map('intval', explode(',', $_POST['coords']));
 
-			// Si on clique sur une autre de nos pièces, on change la sélection
 			$pieceCliquee = $partie->getPlateau()->getPiece($yDest, $xDest);
 			if ($pieceCliquee && $pieceCliquee->getCouleur() === $partie->getJoueurActif()->getCouleur()) {
 				$_SESSION['x_orig'] = $xDest;
 				$_SESSION['y_orig'] = $yDest;
-				$_SESSION['etat'] = 'CHOIX_DESTINATION';
+				$_SESSION['etat_tour'] = 'CHOIX_DESTINATION';
 			} else {
-				// Sinon, c'est une destination normale
 				$_SESSION['x_dest'] = $xDest;
 				$_SESSION['y_dest'] = $yDest;
-				$_SESSION['etat'] = 'CONFIRMATION';
+				$_SESSION['etat_tour'] = 'CONFIRMATION';
 			}
+		} elseif ($action === 'selection_piece' && isset($_POST['coords'])) {
+			// Le joueur décide de changer d'avis et clique sur un de ses autres pions
+			[$x, $y] = array_map('intval', explode(',', $_POST['coords']));
+			$_SESSION['x_orig'] = $x;
+			$_SESSION['y_orig'] = $y;
+			$_SESSION['etat_tour'] = 'CHOIX_DESTINATION';
 		} else {
-			$_SESSION['etat'] = 'CHOIX_PIECE';
+			$_SESSION['etat_tour'] = 'CHOIX_PIECE';
 		}
 		break;
 
 	case 'CONFIRMATION':
 		if ($action === 'confirmer_deplacement' && isset($_POST['confirmer']) && $_POST['confirmer'] === 'oui') {
-			$fromR = $_SESSION['y_orig'];
-			$fromC = $_SESSION['x_orig'];
-			$toR = $_SESSION['y_dest'];
-			$toC = $_SESSION['x_dest'];
+			$fromR = (int) $_SESSION['y_orig'];
+			$fromC = (int) $_SESSION['x_orig'];
+			$toR = (int) $_SESSION['y_dest'];
+			$toC = (int) $_SESSION['x_dest'];
 
 			if ($actionCapaci->isValideMove($fromR, $fromC, $toR, $toC)) {
+				// Mouvement
 				$actionCapaci->movePiece($fromR, $fromC, $toR, $toC);
 				$color = $partie->getJoueurActif()->getCouleur();
 
 				if ($actionCapaci->isTypeWin($color) || $actionCapaci->isBlockedWin($color)) {
-					$_SESSION['etat'] = 'VICTOIRE';
-					$_SESSION['gagnant'] = $partie->getJoueurActif();
+					// Fin de partie
+					$gagnant_id = $joueurActuel->getId();
+					$pdo->sauvegarderPartie($id_partie, $partie, 'TERMINEE', $gagnant_id);
 				} else {
+					// Tour suivant
 					$partie->tourSuivant();
-					$_SESSION['etat'] = 'CHOIX_PIECE';
+					$_SESSION['etat_tour'] = 'CHOIX_PIECE';
+					$pdo->sauvegarderPartie($id_partie, $partie, 'EN_COURS');
 				}
-				$_SESSION['partie'] = $partie;
 			} else {
-				$_SESSION['etat'] = 'CHOIX_PIECE';
+				$_SESSION['etat_tour'] = 'CHOIX_PIECE';
 			}
 		} else {
-			$_SESSION['etat'] = 'CHOIX_PIECE';
+			$_SESSION['etat_tour'] = 'CHOIX_PIECE';
 		}
 		break;
 }
 
-// Sauvegarde l'état de la partie APRÈS ses potentielles modifications (ex: selections temporaires ignorées, mais utile pour s'assurer que PHP sérialise l'objet s'il a changé)
-$_SESSION['partie'] = $partie;
-
-header("Location: index.php");
+header("Location: index.php?id=" . $id_partie);
 exit;

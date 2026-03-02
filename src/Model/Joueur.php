@@ -25,6 +25,9 @@ class Joueur implements JsonSerializable
 	/** @var int Couleur du joueur (self::WHITE ou self::BLACK) */
 	private int $couleur;
 
+	/** @var int|null Identifiant en base de données */
+	private ?int $id = null;
+
 	/**
 	 * Constructeur
 	 *
@@ -35,6 +38,17 @@ class Joueur implements JsonSerializable
 	{
 		$this->pseudo = $pseudo;
 		$this->couleur = $couleur;
+	}
+
+	public function getId(): ?int
+	{
+		return $this->id;
+	}
+
+	public function setId(int $id): self
+	{
+		$this->id = $id;
+		return $this;
 	}
 
 	/**
