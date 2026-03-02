@@ -4,6 +4,7 @@ namespace App\View;
 
 use App\Model\PartieCapaci;
 use App\Model\Joueur;
+use App\Model\ActionCapaci;
 
 /**
  * Classe CapaciUIGenerator
@@ -80,12 +81,15 @@ HTML;
 		$html .= "<div class='message'>C'est à $nomJoueur ($couleurJoueur) de jouer.</div>";
 		$html .= "<div class='instructions'>Sélectionnez une de vos pièces à déplacer.</div>";
 
-		$html .= '<form method="POST" action="">';
+		$html .= '<form method="POST" action="action.php">';
 		$html .= '<input type="hidden" name="action" value="selection_piece">';
+
+		$actionCapaci = new ActionCapaci($partie->getPlateau());
 
 		$context = [
 			'phase' => CaseCapaciUI::PHASE_SELECTION,
-			'joueurActif' => $joueurActif
+			'joueurActif' => $joueurActif,
+			'actionCapaci' => $actionCapaci
 		];
 		$html .= self::genererPlateauHTML($partie, $context);
 
@@ -103,16 +107,25 @@ HTML;
 		$html = self::genererEnTete("Choix destination");
 		$html .= "<div class='message'>Choisissez la case de destination.</div>";
 
-		$html .= '<form method="POST" action="">';
+		$html .= '<form method="POST" action="action.php">';
 		$html .= '<input type="hidden" name="action" value="choix_destination">';
 		$html .= '<input type="hidden" name="x_orig" value="' . $xOrig . '">';
 		$html .= '<input type="hidden" name="y_orig" value="' . $yOrig . '">';
 
 		$joueurActif = $partie->getJoueurActif();
+		$actionCapaci = new ActionCapaci($partie->getPlateau());
+
+		$possibleMovesData = $actionCapaci->getPossibleMoves($yOrig, $xOrig);
+		$possibleMoves = [];
+		foreach ($possibleMovesData as $m) {
+			$possibleMoves[] = "{$m['c']},{$m['r']}";
+		}
+
 		$context = [
 			'phase' => CaseCapaciUI::PHASE_DESTINATION,
 			'joueurActif' => $joueurActif,
-			'selection' => ['x' => $xOrig, 'y' => $yOrig]
+			'selection' => ['x' => $xOrig, 'y' => $yOrig],
+			'possibleMoves' => $possibleMoves
 		];
 
 		$html .= self::genererPlateauHTML($partie, $context);
@@ -131,7 +144,7 @@ HTML;
 		$html .= "<div class='message'>Confirmez-vous ce déplacement ?</div>";
 		$html .= "<p>De ($xOrig, $yOrig) vers ($xDest, $yDest)</p>";
 
-		$html .= '<form method="POST" action="">';
+		$html .= '<form method="POST" action="action.php">';
 		$html .= '<input type="hidden" name="action" value="confirmer_deplacement">';
 		$html .= '<input type="hidden" name="x_orig" value="' . $xOrig . '">';
 		$html .= '<input type="hidden" name="y_orig" value="' . $yOrig . '">';

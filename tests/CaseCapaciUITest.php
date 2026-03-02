@@ -16,10 +16,11 @@ class CaseCapaciUITest extends TestCase
 		$html = CaseCapaciUI::genererCase(0, 0, null, [
 			'joueurActif' => new Joueur('Test', Joueur::WHITE),
 			'phase' => CaseCapaciUI::PHASE_DESTINATION,
-			'selection' => ['x' => 1, 'y' => 1]
+			'selection' => ['x' => 1, 'y' => 1],
+			'possibleMoves' => ['0,0']
 		]);
 		// Case vide en phase destination = active (car pas de pièce dessus et on a une sélection ailleurs)
-		$this->assertStringContainsString('class="case case-vide"', $html);
+		$this->assertStringContainsString('class="case case-vide', $html);
 		$this->assertStringNotContainsString('disabled', $html);
 	}
 

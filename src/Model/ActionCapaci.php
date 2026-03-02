@@ -103,6 +103,59 @@ class ActionCapaci
 	}
 
 	/**
+	 * Retourne la liste des destinations possibles pour une pièce donnée.
+	 *
+	 * @param int $fromR
+	 * @param int $fromC
+	 * @return array Tableau de coordonnées sous la forme [['r' => r, 'c' => c], ...]
+	 */
+	public function getPossibleMoves(int $fromR, int $fromC): array
+	{
+		$moves = [];
+		$maxDist = $this->getCountNeighbors($fromR, $fromC);
+
+		if ($maxDist === 0) {
+			return $moves;
+		}
+
+		$directions = [
+			[-1, -1],
+			[-1, 0],
+			[-1, 1],
+			[0, -1],
+			[0, 1],
+			[1, -1],
+			[1, 0],
+			[1, 1]
+		];
+
+		foreach ($directions as [$dr, $dc]) {
+			for ($k = 1; $k <= $maxDist; $k++) {
+				$toR = $fromR + $dr * $k;
+				$toC = $fromC + $dc * $k;
+
+				if ($this->isValideMove($fromR, $fromC, $toR, $toC)) {
+					$moves[] = ['r' => $toR, 'c' => $toC];
+				}
+			}
+		}
+
+		return $moves;
+	}
+
+	/**
+	 * Indique si la pièce aux coordonnées données peut effectuer au moins un mouvement.
+	 *
+	 * @param int $r
+	 * @param int $c
+	 * @return bool
+	 */
+	public function hasPossibleMoves(int $r, int $c): bool
+	{
+		return count($this->getPossibleMoves($r, $c)) > 0;
+	}
+
+	/**
 	 * Vérifie la victoire par blocage.
 	 *
 	 * @param int $color Couleur du joueur qui POTENTIELLEMENT GAGNE (donc on vérifie si l'ADVERSAIRE est bloqué).
@@ -117,34 +170,8 @@ class ActionCapaci
 			for ($c = 0; $c < $this->plateau->NBCOLS; $c++) {
 				$p = $this->plateau->getPiece($r, $c);
 				if ($p !== null && $p->getCouleur() === $opponentColor) {
-					// Test de tous les mouvements possibles depuis cette pièce
-					// Optimisation: tester seulement les directions valides et distances valides
-
-					$maxDist = $this->getCountNeighbors($r, $c);
-					if ($maxDist > 0) {
-						$directions = [
-							[-1, -1],
-							[-1, 0],
-							[-1, 1],
-							[0, -1],
-							[0, 1],
-							[1, -1],
-							[1, 0],
-							[1, 1]
-						];
-						foreach ($directions as [$dr, $dc]) {
-							for ($k = 1; $k <= $maxDist; $k++) {
-								$nR = $r + $dr * $k;
-								$nC = $c + $dc * $k;
-
-								if ($this->isValideMove($r, $c, $nR, $nC)) {
-									return false; // L'adversaire peut bouger
-								}
-
-								// Si bloqué par obstacle, direction inutile (si on suppose pas de saut)
-								// Mais isValideMove gère ça. Optimisation possible ici.
-							}
-						}
+					if ($this->hasPossibleMoves($r, $c)) {
+						return false;
 					}
 				}
 			}
