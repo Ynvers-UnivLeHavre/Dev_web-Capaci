@@ -1,7 +1,4 @@
 <?php
-/* =======================================================
- * ROUTEUR D'AFFICHAGE PRINCIPAL (GET)
- * ======================================================= */
 
 require_once __DIR__ . '/vendor/autoload.php';
 
@@ -9,7 +6,7 @@ use App\View\CapaciUIGenerator;
 use App\Model\PDOCapaci;
 use App\Model\PartieCapaci;
 
-/* ===== Session ===== */
+
 session_start();
 
 // Gestion du redémarrage/déconnexion d'urgence
@@ -61,14 +58,13 @@ $etatTour = $_SESSION['etat_tour'] ?? 'CHOIX_PIECE'; // CHOIX_PIECE, CHOIX_DESTI
 
 if ($etatPartieBDD === 'ATTENTE') {
 	echo "<p>En attente d'un adversaire... <a href='index.php'>Retour au salon</a></p>";
-	echo CapaciUIGenerator::genererPageDebutTour($partie); // Mode lecture seule via CSS possible
+	echo CapaciUIGenerator::genererPageDebutTour($partie, 5); // Auto-refresh toutes les 5s
 	exit;
 }
 
 if ($etatPartieBDD === 'TERMINEE') {
-	$gagnantRow = $pdoCapaci->getPartieById($id_partie);
 	// On triche un peu en reconstruisant un joueur gagnant temporaire
-	$gagnantPseudo = $gagnantRow['gagnant'] ?? 'Inconnu';
+	$gagnantPseudo = $partieRow['gagnant_pseudo'] ?? 'Inconnu';
 	$gagnant = new \App\Model\Joueur($gagnantPseudo, 0);
 	echo CapaciUIGenerator::genererPageVictoire($partie, $gagnant);
 	exit;
@@ -77,7 +73,7 @@ if ($etatPartieBDD === 'TERMINEE') {
 // --- Partie en Cours (EN_COURS) ---
 if (!$estJoueurActif) {
 	echo "<p>Au tour de l'adversaire de jouer... <a href='index.php'>Retour au salon</a></p>";
-	echo CapaciUIGenerator::genererPageDebutTour($partie);
+	echo CapaciUIGenerator::genererPageDebutTour($partie, 5); // Auto-refresh toutes les 5s
 	exit;
 }
 
@@ -87,10 +83,10 @@ switch ($etatTour) {
 		echo CapaciUIGenerator::genererPageDebutTour($partie);
 		break;
 	case 'CHOIX_DESTINATION':
-		echo CapaciUIGenerator::genererPageFinTour($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0);
+		echo CapaciUIGenerator::genererPageFinTour($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0, $id_partie);
 		break;
 	case 'CONFIRMATION':
-		echo CapaciUIGenerator::genererPageConfirmation($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0, $_SESSION['x_dest'] ?? 0, $_SESSION['y_dest'] ?? 0);
+		echo CapaciUIGenerator::genererPageConfirmation($partie, $_SESSION['x_orig'] ?? 0, $_SESSION['y_orig'] ?? 0, $_SESSION['x_dest'] ?? 0, $_SESSION['y_dest'] ?? 0, $id_partie);
 		break;
 	default:
 		echo CapaciUIGenerator::genererPageDebutTour($partie);

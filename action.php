@@ -135,5 +135,17 @@ switch ($etatTour) {
 		break;
 }
 
+// 3. Cas spécial : Abandon
+if ($action === 'abandonner_partie') {
+	// Le gagnant est l'autre joueur de la partie
+	$createur_id = $partieRow['createur_id'];
+	$adversaire_id = $partieRow['adversaire_id'];
+	$gagnant_id = ($joueurActuel->getId() == $createur_id) ? $adversaire_id : $createur_id;
+
+	$pdo->sauvegarderPartie($id_partie, $partie, 'TERMINEE', $gagnant_id);
+	header("Location: index.php?id=" . $id_partie);
+	exit;
+}
+
 header("Location: index.php?id=" . $id_partie);
 exit;

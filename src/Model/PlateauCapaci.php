@@ -32,7 +32,7 @@ class PlateauCapaci implements JsonSerializable
 	 * @param array $joueurs Tableau contenant exactement deux instances de Joueur.
 	 * @throws InvalidArgumentException Si le nombre de joueurs est différent de 2.
 	 */
-	public function __construct(array $joueurs)
+	public function __construct(array $joueurs, bool $initGrille = true)
 	{
 		if (count($joueurs) !== 2) {
 			throw new InvalidArgumentException('Il doit y avoir exactement 2 joueurs.');
@@ -43,7 +43,15 @@ class PlateauCapaci implements JsonSerializable
 			}
 		}
 		$this->joueurs = $joueurs;
-		$this->initGrille();
+
+		// Initialise une grille 6x6 vide par défaut
+		for ($r = 0; $r < $this->NBROWS; $r++) {
+			$this->grille[$r] = array_fill(0, $this->NBCOLS, null);
+		}
+
+		if ($initGrille) {
+			$this->initGrille();
+		}
 	}
 
 	/**
@@ -177,7 +185,7 @@ class PlateauCapaci implements JsonSerializable
 			}
 		}
 
-		$plateau = new PlateauCapaci($joueurs);
+		$plateau = new PlateauCapaci($joueurs, false);
 
 		if (isset($data['grille']) && is_array($data['grille'])) {
 			for ($r = 0; $r < $plateau->NBROWS; $r++) {

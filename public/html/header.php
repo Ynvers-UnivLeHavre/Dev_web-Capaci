@@ -7,6 +7,9 @@
 		<?= htmlspecialchars($titre) ?>
 	</title>
 	<link rel="stylesheet" href="public/css/style.css">
+	<?php if (isset($autoRefresh) && $autoRefresh > 0): ?>
+		<meta http-equiv="refresh" content="<?= (int) $autoRefresh ?>">
+	<?php endif; ?>
 </head>
 
 <body>

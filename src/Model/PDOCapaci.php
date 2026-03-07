@@ -184,7 +184,12 @@ class PDOCapaci
 
 	public function getPartieById(int $id_partie): ?array
 	{
-		$stmt = $this->pdo->prepare("SELECT * FROM PartieCapaci WHERE id_partie = :id");
+		$stmt = $this->pdo->prepare("
+			SELECT p.*, j.pseudo as gagnant_pseudo
+			FROM PartieCapaci p 
+			LEFT JOIN JoueurCapaci j ON p.gagnant_id = j.id_joueur
+			WHERE p.id_partie = :id
+		");
 		$stmt->execute(['id' => $id_partie]);
 		$row = $stmt->fetch();
 		return $row ?: null;

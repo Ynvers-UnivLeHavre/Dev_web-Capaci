@@ -69,7 +69,7 @@ class CapaciUIGenerator
 	/**
 	 * Page 1: Début du tour - Sélection de la pièce.
 	 */
-	public static function genererPageDebutTour(PartieCapaci $partie): string
+	public static function genererPageDebutTour(PartieCapaci $partie, int $autoRefresh = 0): string
 	{
 		$joueurActif = $partie->getJoueurActif();
 		$nomJoueur = htmlspecialchars($joueurActif->getPseudo());
@@ -89,7 +89,8 @@ class CapaciUIGenerator
 			'nomJoueur' => $nomJoueur,
 			'couleurJoueur' => $couleurJoueur,
 			'id_partie' => $_GET['id'] ?? 0,
-			'plateauHtml' => $plateauHtml
+			'plateauHtml' => $plateauHtml,
+			'autoRefresh' => $autoRefresh
 		]);
 	}
 
