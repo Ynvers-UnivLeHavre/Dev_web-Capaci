@@ -6,10 +6,9 @@ use JsonSerializable;
 use InvalidArgumentException;
 
 /**
- * Classe PlateauCapaci
- * 
- * Représente le plateau de jeu Capaci.
- * Contient la grille et les joueurs.
+ * Entité représentant la Grille de jeu (6x6).
+ * Gère le positionnement matrice des pièces, le placement initial symétrique,
+ * et s'occupe de la sérialisation / désérialisation JSON stricte pour la BDD.
  */
 class PlateauCapaci implements JsonSerializable
 {

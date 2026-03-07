@@ -5,11 +5,9 @@ namespace App\Model;
 use JsonSerializable;
 
 /**
- * Classe PieceCapaci
- *
- * Représente une pièce du jeu Capaci.
- * Cette classe est immuable et utilise un constructeur privé pour garantir l'intégrité des données.
- * L'instanciation se fait via des méthodes de fabrication statiques (Factory methods).
+ * Entité Pièce (Immuable)
+ * Représente un pion physique sur le plateau (Pierre, Feuille, ou Ciseaux).
+ * Utilise des Factory Methods (ex: initWhitePierre) pour sécuriser l'instanciation.
  */
 class PieceCapaci implements JsonSerializable
 {

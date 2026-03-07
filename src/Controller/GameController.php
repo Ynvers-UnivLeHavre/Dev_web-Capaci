@@ -7,6 +7,11 @@ use App\Model\ActionCapaci;
 use App\View\CapaciUIGenerator;
 use App\Model\Joueur;
 
+/**
+ * Contrôleur de Jeu Principal (Cœur de l'application)
+ * Gère le cycle de vie complet d'une partie et la liaison complexe entre
+ * la base de données (PDO), les règles du jeu (Action), et l'interface (UI).
+ */
 class GameController
 {
 	private PDOCapaci $pdo;
@@ -16,8 +21,13 @@ class GameController
 		$this->pdo = PDOCapaci::getInstance();
 	}
 
-	// --- ACTIONS Mapped from action.php ---
+	// ==========================================
+	// ACTIONS (Modifications d'état via action.php)
+	// ==========================================
 
+	/**
+	 * Initialise une nouvelle partie vide en attente d'un adversaire.
+	 */
 	public function creerPartie(Joueur $joueurActuel): void
 	{
 		$result = $this->pdo->creerPartieEnAttente($joueurActuel);
@@ -25,6 +35,9 @@ class GameController
 		exit;
 	}
 
+	/**
+	 * Associe un joueur adverse à une partie existante via un code à 6 lettres.
+	 */
 	public function rejoindrePartie(Joueur $joueurActuel): void
 	{
 		$code = trim($_POST['code_join'] ?? '');
@@ -50,6 +63,9 @@ class GameController
 		exit;
 	}
 
+	/**
+	 * Déclare forfait pour le joueur actuel et attribue la victoire à l'adversaire.
+	 */
 	public function abandonnerPartie(Joueur $joueurActuel, int $id_partie): void
 	{
 		$partieRow = $this->pdo->getPartieById($id_partie);
@@ -68,6 +84,10 @@ class GameController
 		exit;
 	}
 
+	/**
+	 * Machine à états gérant le flux d'un tour de jeu physique sur le plateau.
+	 * Phase 1: CHOIX_PIECE -> Phase 2: CHOIX_DESTINATION -> Phase 3: CONFIRMATION
+	 */
 	public function gererTour(Joueur $joueurActuel, int $id_partie, string $action): void
 	{
 		$partieRow = $this->pdo->getPartieById($id_partie);
@@ -171,8 +191,14 @@ class GameController
 		exit;
 	}
 
-	// --- VIEWS Mapped from index.php ---
+	// ==========================================
+	// VUES (Affichage via index.php)
+	// ==========================================
 
+	/**
+	 * Point de distribution de l'interface graphique selon l'état actuel
+	 * de la partie en base de données ou de l'étape du tour en session.
+	 */
 	public function voirPartie(Joueur $joueurActuel, int $id_partie): void
 	{
 		$partieRow = $this->pdo->getPartieById($id_partie);

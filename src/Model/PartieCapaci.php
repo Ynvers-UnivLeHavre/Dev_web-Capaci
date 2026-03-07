@@ -6,10 +6,9 @@ use JsonSerializable;
 use InvalidArgumentException;
 
 /**
- * Classe PartieCapaci
- *
- * Représente une partie de jeu Capaci.
- * Elle gère le plateau, les joueurs, le joueur actif et l'état de la partie.
+ * Conteneur Global d'une Partie.
+ * Agroupe le Plateau, les Joueurs inscrits et gère l'état d'avancement (DEBUT, EN_COURS, TERMINEE).
+ * Cet objet est le pivot central stocké en DB (en JSON).
  */
 class PartieCapaci implements JsonSerializable
 {

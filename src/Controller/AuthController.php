@@ -3,6 +3,10 @@ namespace App\Controller;
 
 use App\Model\PDOCapaci;
 
+/**
+ * Contrôleur d'Authentification
+ * Gère la connexion, la création de compte à la volée, et la déconnexion des joueurs.
+ */
 class AuthController
 {
 	public function login(): void

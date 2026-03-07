@@ -7,8 +7,9 @@ use App\Model\Joueur;
 use App\Model\ActionCapaci;
 
 /**
- * Classe CapaciUIGenerator
- * Responsable d'appeler les templates HTML depuis public/html pour afficher le jeu.
+ * Moteur de Rendu des Vues (View Generator)
+ * Construit dynamiquement l'interface HTML du jeu en s'appuyant sur les templates.
+ * Agit comme la couche "Vue" du pattern MVC, transformant l'état PHP en interface visuelle interactive.
  */
 class CapaciUIGenerator
 {

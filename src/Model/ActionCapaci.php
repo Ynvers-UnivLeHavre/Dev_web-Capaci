@@ -3,9 +3,11 @@
 namespace App\Model;
 
 /**
- * Classe ActionCapaci
- *
- * Implémente les règles du jeu Capaci : déplacements, captures et conditions de victoire.
+ * Moteur de règles du jeu Capaci
+ * Centralise toute la logique métier pure du jeu :
+ * - Validation mathématique des déplacements (Reine)
+ * - Validation des règles de capture (Chi-Fou-Mi)
+ * - Conditions dynamiques de victoire (Blocage total ou Extinction)
  */
 class ActionCapaci
 {

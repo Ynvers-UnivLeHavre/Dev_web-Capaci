@@ -6,10 +6,9 @@ use JsonSerializable;
 use InvalidArgumentException;
 
 /**
- * Classe Joueur
- *
- * Représente un joueur du jeu Capaci.
- * Le joueur est défini par son pseudo et sa couleur.
+ * Entité Joueur
+ * Définit l'identité d'un participant (Pseudo, Couleur Blanc/Noir)
+ * et permet de lier la session utilisateur à la base de données via son ID.
  */
 class Joueur implements JsonSerializable
 {
