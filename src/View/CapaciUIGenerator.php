@@ -25,6 +25,16 @@ class CapaciUIGenerator
 	}
 
 	/**
+	 * Page des règles du jeu (Landing Page)
+	 */
+	public static function genererPageRules(): string
+	{
+		return self::renderTemplate('rules', [
+			'titre' => 'Règles du jeu - Capaci'
+		]);
+	}
+
+	/**
 	 * Page d'authentification (login)
 	 */
 	public static function genererPageLogin(string $erreur = ""): string

@@ -26,7 +26,7 @@ class AuthController
 				$_SESSION['erreur_login'] = "Mot de passe incorrect.";
 			}
 		}
-		header("Location: index.php");
+		header("Location: index.php?page=login");
 		exit;
 	}
 

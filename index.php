@@ -21,11 +21,17 @@ if (isset($_GET['restart'])) {
 	$auth->logout();
 }
 
-// Vérification de l'authentification : si non connecté, on affiche le Login
+// Vérification de l'authentification : si non connecté, on vérifie quelle page afficher
 if (!isset($_SESSION['joueur'])) {
-	$erreur = $_SESSION['erreur_login'] ?? '';
-	unset($_SESSION['erreur_login']);
-	echo \App\View\CapaciUIGenerator::genererPageLogin($erreur);
+	$page = $_GET['page'] ?? 'rules';
+
+	if ($page === 'login') {
+		$erreur = $_SESSION['erreur_login'] ?? '';
+		unset($_SESSION['erreur_login']);
+		echo \App\View\CapaciUIGenerator::genererPageLogin($erreur);
+	} else {
+		echo \App\View\CapaciUIGenerator::genererPageRules();
+	}
 	exit;
 }
 
