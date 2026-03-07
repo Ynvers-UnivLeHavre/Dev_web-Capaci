@@ -1,37 +1,79 @@
 <?php require __DIR__ . '/header.php'; ?>
 
 <div class="game-container" style="max-width: 800px; text-align: left;">
-    <h1 style="color: var(--color-blue); text-align: center; margin-bottom: 30px;">Bienvenue sur Capaci ! ♟️✂️📄</h1>
-    
-    <div class="card flex-column" style="margin-bottom: 0;">
-        <h3 style="color: var(--color-blue); margin-bottom: 10px;">Le mélange parfait entre Échecs et Chi-Fou-Mi</h3>
-        <p style="line-height: 1.6;"><strong>Capaci</strong> est un jeu de stratégie sur un plateau 6x6. Le but est de remporter la victoire en <strong>éliminant toute une famille</strong> de pièces adverses (toutes ses Pierres, par exemple) ou en <strong>bloquant totalement</strong> votre adversaire pour l'empêcher de bouger.</p>
-        
-        <hr style="border: 0; border-top: 1px solid var(--border-color); width: 100%; margin: 15px 0;">
+	<h1 style="color: var(--color-blue); text-align: center; margin-bottom: 30px;">Bienvenue sur Capaci ! ♟️✂️📄</h1>
 
-        <h4>1. Le Déplacement 🚀</h4>
-        <ul style="line-height: 1.6;">
-            <li>Toutes les pièces (Pierre, Feuille, Ciseaux) se déplacent n'importe où en ligne droite ou en diagonale (comme la <strong>Reine</strong> aux échecs).</li>
-            <li>👉 <strong>Règle d'or :</strong> Vous pouvez parcourir une <strong>distance maximale</strong> strictement égale au <strong>nombre de voisins adjacents</strong> de votre pièce au moment du départ (en haut, en bas, à gauche, à droite).</li>
-            <li>Si votre pièce a 2 voisins immédiats, elle peut glisser de 1 ou 2 cases. <em>Zéro voisin = pièce immobilisée !</em></li>
-            <li>Vous avez le droit de <strong>sauter par-dessus</strong> toutes les pièces (alliées ou ennemies) sur votre chemin.</li>
-        </ul>
+	<div class="card flex-column" style="margin-bottom: 0; padding: 30px;">
+		<h3 style="color: var(--color-blue); margin-bottom: 5px; text-align: center;">L'alliance des Échecs et du
+			Chi-Fou-Mi</h3>
+		<p style="text-align: center; color: var(--text-muted); margin-bottom: 25px;">Éliminez toute une famille adverse
+			ou bloquez totalement votre adversaire pour gagner.</p>
 
-        <hr style="border: 0; border-top: 1px solid var(--border-color); width: 100%; margin: 15px 0;">
+		<table
+			style="width: 100%; border-collapse: collapse; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-radius: 8px; overflow: hidden;">
+			<thead>
+				<tr style="background-color: var(--color-blue); color: white; text-align: left;">
+					<th style="padding: 15px; width: 25%;">Règle</th>
+					<th style="padding: 15px; width: 75%;">Explication</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr style="border-bottom: 1px solid var(--border-color); background-color: #fff;">
+					<td style="padding: 15px; font-weight: 600; color: var(--text-main);">🚀 Direction</td>
+					<td style="padding: 15px; line-height: 1.5;">Où vous voulez en <strong>ligne droite ou en
+							diagonale</strong> (Mouvement de la Reine).</td>
+				</tr>
+				<tr style="border-bottom: 1px solid var(--border-color); background-color: #f8f9fa;">
+					<td style="padding: 15px; font-weight: 600; color: var(--text-main);">📏 Distance</td>
+					<td style="padding: 15px; line-height: 1.5;">La distance max parcourable = <strong>nombre total de
+							pièces adjacentes</strong> au départ.<br><em>Ex: 2 voisins = glissade de 1 ou 2 cases. 0
+							voisin = pièce bloquée.</em></td>
+				</tr>
+				<tr style="border-bottom: 1px solid var(--border-color); background-color: #fff;">
+					<td style="padding: 15px; font-weight: 600; color: var(--text-main);">🦘 Sauts</td>
+					<td style="padding: 15px; line-height: 1.5;">Vous avez le droit d'<strong>enjamber</strong>
+						n'importe quelle pièce sur votre chemin.</td>
+				</tr>
+				<tr style="background-color: #f8f9fa;">
+					<td style="padding: 15px; font-weight: 600; color: var(--text-main);">🏆 Victoire</td>
+					<td style="padding: 15px; line-height: 1.5;"><strong>Extinction</strong> (capturer toutes les pièces
+						d'un type adverse) ou <strong>Blocage</strong> (adversaire paralysé).</td>
+				</tr>
+			</tbody>
+		</table>
 
-        <h4>2. L'Attaque (Capture) ⚔️</h4>
-        <p>Pour prendre une pièce adverse, vous devez atterrir exactement sur elle en respectant votre distance maximale. La capture respecte la règle classique :</p>
-        <div style="display: flex; justify-content: space-evenly; text-align: center; font-size: 1.4rem; background: #f8f9fa; padding: 15px; border-radius: 8px; font-weight: bold; margin-bottom: 10px;">
-            <span>🪨 > ✂️</span>
-            <span>✂️ > 📄</span>
-            <span>📄 > 🪨</span>
-        </div>
-		<p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; margin-top: 0;">Deux pièces du même type ne s'attaquent pas mutuellement.</p>
-    </div>
-    
-    <div style="text-align: center; margin-top: 35px;">
-        <a href="index.php?page=login" class="btn btn-primary" style="font-size: 1.2rem; padding: 15px 40px; box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);">Commencer à Jouer !</a>
-    </div>
+		<h4 style="text-align: center; margin-bottom: 15px; color: var(--text-main);">⚔️ Règles de Capture (Chi-Fou-Mi)
+		</h4>
+		<table
+			style="width: 100%; border-collapse: collapse; margin-bottom: 10px; text-align: center; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border-color);">
+			<thead>
+				<tr style="background-color: #e9ecef; color: var(--text-main);">
+					<th style="padding: 15px; border-right: 1px solid var(--border-color); width: 33%;">La Pierre 🪨
+					</th>
+					<th style="padding: 15px; border-right: 1px solid var(--border-color); width: 33%;">Les Ciseaux ✂️
+					</th>
+					<th style="padding: 15px; width: 33%;">La Feuille 📄</th>
+				</tr>
+			</thead>
+			<tbody style="background-color: #fff;">
+				<tr>
+					<td style="padding: 18px; border-right: 1px solid var(--border-color); font-size: 1.1rem;">Écrase
+						les <strong>Ciseaux</strong></td>
+					<td style="padding: 18px; border-right: 1px solid var(--border-color); font-size: 1.1rem;">Coupent
+						la <strong>Feuille</strong></td>
+					<td style="padding: 18px; font-size: 1.1rem;">Enveloppe la <strong>Pierre</strong></td>
+				</tr>
+			</tbody>
+		</table>
+		<p style="text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">Règle d'or :
+			atterrir exactement sur la cible. Deux pièces du même type se bloquent !</p>
+	</div>
+
+	<div style="text-align: center; margin-top: 35px;">
+		<a href="index.php?page=login" class="btn btn-primary"
+			style="font-size: 1.2rem; padding: 15px 40px; box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);">Commencer à
+			Jouer !</a>
+	</div>
 
 </div>
 
