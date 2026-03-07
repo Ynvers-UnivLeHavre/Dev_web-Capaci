@@ -15,10 +15,14 @@ class PDOCapaci
 
 	private function __construct()
 	{
-		// Connexion PostgreSQL par défaut
-		$dsn = 'pgsql:host=localhost;dbname=capaci';
-		$user = 'postgres';
-		$password = 'postgres';
+		// Connexion dynamique via les variables d'environnement
+		$host = $_ENV['DB_HOST'] ?? 'localhost';
+		$port = $_ENV['DB_PORT'] ?? '5432';
+		$dbname = $_ENV['DB_DATABASE'] ?? 'capaci';
+		$user = $_ENV['DB_USERNAME'] ?? 'postgres';
+		$password = $_ENV['DB_PASSWORD'] ?? 'postgres';
+
+		$dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
 
 		try {
 			$this->pdo = new PDO($dsn, $user, $password, [

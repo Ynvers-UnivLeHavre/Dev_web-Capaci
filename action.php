@@ -6,6 +6,10 @@
  */
 require_once __DIR__ . '/vendor/autoload.php';
 
+// Charger les variables d'environnement
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->safeLoad();
+
 use App\Controller\AuthController;
 use App\Controller\GameController;
 
