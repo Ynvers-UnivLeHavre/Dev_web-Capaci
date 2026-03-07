@@ -261,18 +261,31 @@ input[type="password"]:focus {
 }
 
 /* Lists and utility */
-ul {
+ul:not(.rules-list) {
 	list-style: none;
 	padding: 0;
 	text-align: left;
 }
 
-li {
+li:not(.rules-list li) {
 	padding: 10px;
 	border-bottom: 1px solid var(--border-color);
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+}
+
+.rules-list {
+	list-style-type: disc;
+	padding-left: 20px;
+	text-align: left;
+	margin-bottom: 20px;
+}
+
+.rules-list li {
+	padding: 8px 0;
+	border: none;
+	display: list-item;
 }
 
 li a {
