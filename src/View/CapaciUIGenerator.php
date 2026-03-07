@@ -74,7 +74,7 @@ class CapaciUIGenerator
 	{
 		$joueurActif = $partie->getJoueurActif();
 		$nomJoueur = htmlspecialchars($joueurActif->getPseudo());
-		$couleurJoueur = ($joueurActif->getCouleur() === Joueur::WHITE) ? "Blanc" : "Noir";
+		$couleurJoueur = ($joueurActif->getCouleur() === Joueur::WHITE) ? "Rouge" : "Bleu";
 
 		$actionCapaci = new ActionCapaci($partie->getPlateau());
 		$context = [

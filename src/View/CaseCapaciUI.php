@@ -166,7 +166,7 @@ class CaseCapaciUI
 		$visuel = $icones[$typeInt] ?? '?';
 
 		$campClass = ($couleurInt === Joueur::WHITE) ? 'blanc' : 'noir';
-		$campNom = ($couleurInt === Joueur::WHITE) ? 'Blanc' : 'Noir';
+		$campNom = ($couleurInt === Joueur::WHITE) ? 'Rouge' : 'Bleu';
 
 		$mapTypeClass = [PieceCapaci::PIERRE => 'pierre', PieceCapaci::FEUILLE => 'feuille', PieceCapaci::CISEAUX => 'ciseaux'];
 		$typeClass = $mapTypeClass[$typeInt] ?? 'inconnu';
