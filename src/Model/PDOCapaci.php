@@ -40,23 +40,29 @@ class PDOCapaci
 	}
 
 	/**
-	 * Connecte un joueur ou le crée s'il n'existe pas.
-	 * Note: La couleur retournée est arbitraire (WHITE) en attendant de rejoindre une partie.
+	 * Authentifie un joueur ou le crée s'il n'existe pas.
+	 * Retourne le Joueur si succès, null si mot de passe incorrect.
 	 */
-	public function logInOrCreateJoueur(string $pseudo): Joueur
+	public function authenticateOrCreateJoueur(string $pseudo, string $password): ?Joueur
 	{
-		$stmt = $this->pdo->prepare("SELECT id_joueur FROM JoueurCapaci WHERE pseudo = :pseudo");
+		$stmt = $this->pdo->prepare("SELECT id_joueur, password_hash FROM JoueurCapaci WHERE pseudo = :pseudo");
 		$stmt->execute(['pseudo' => $pseudo]);
 		$row = $stmt->fetch();
 
 		$joueur = new Joueur($pseudo, Joueur::WHITE);
 
 		if ($row) {
-			$joueur->setId((int) $row['id_joueur']);
+			// Le joueur existe, on vérifie le mot de passe
+			if (password_verify($password, $row['password_hash'])) {
+				$joueur->setId((int) $row['id_joueur']);
+			} else {
+				return null; // Mot de passe incorrect
+			}
 		} else {
-			// PostgreSQL RETURNING id
-			$stmtInsert = $this->pdo->prepare("INSERT INTO JoueurCapaci (pseudo) VALUES (:pseudo) RETURNING id_joueur");
-			$stmtInsert->execute(['pseudo' => $pseudo]);
+			// Le joueur n'existe pas, on le crée avec son mot de passe hashé
+			$hash = password_hash($password, PASSWORD_DEFAULT);
+			$stmtInsert = $this->pdo->prepare("INSERT INTO JoueurCapaci (pseudo, password_hash) VALUES (:pseudo, :hash) RETURNING id_joueur");
+			$stmtInsert->execute(['pseudo' => $pseudo, 'hash' => $hash]);
 			$newId = $stmtInsert->fetchColumn();
 			$joueur->setId((int) $newId);
 		}
@@ -68,22 +74,27 @@ class PDOCapaci
 	 * Crée une nouvelle partie en attente.
 	 * Le créateur est toujours Blanc.
 	 */
-	public function creerPartieEnAttente(Joueur $createur): int
+	public function creerPartieEnAttente(Joueur $createur): array
 	{
 		$partie = new PartieCapaci($createur->getPseudo(), "En attente"); // Noms temporaires
 		$json = json_encode($partie);
 
+		// Générer un code aléatoire de 6 caractères alphanumériques
+		$code = substr(str_shuffle(str_repeat($x = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', ceil(6 / strlen($x)))), 1, 6);
+
 		$stmt = $this->pdo->prepare("
-            INSERT INTO PartieCapaci (createur_id, etat_partie, json_data) 
-            VALUES (:createur, 'ATTENTE', :json) 
+            INSERT INTO PartieCapaci (createur_id, etat_partie, json_data, code_join) 
+            VALUES (:createur, 'ATTENTE', :json, :code) 
             RETURNING id_partie
         ");
 		$stmt->execute([
 			'createur' => $createur->getId(),
-			'json' => $json
+			'json' => $json,
+			'code' => $code
 		]);
 
-		return (int) $stmt->fetchColumn();
+		$id = (int) $stmt->fetchColumn();
+		return ['id' => $id, 'code' => $code];
 	}
 
 	/**
@@ -191,6 +202,18 @@ class PDOCapaci
 			WHERE p.id_partie = :id
 		");
 		$stmt->execute(['id' => $id_partie]);
+		$row = $stmt->fetch();
+		return $row ?: null;
+	}
+
+	public function getPartieByCode(string $code): ?array
+	{
+		$stmt = $this->pdo->prepare("
+			SELECT p.id_partie, p.etat_partie 
+			FROM PartieCapaci p 
+			WHERE p.code_join = :code
+		");
+		$stmt->execute(['code' => $code]);
 		$row = $stmt->fetch();
 		return $row ?: null;
 	}

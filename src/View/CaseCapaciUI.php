@@ -138,7 +138,7 @@ class CaseCapaciUI
 
 		ob_start();
 		$piece = null;
-		require __DIR__ . '/../../public/html/case.php';
+		require __DIR__ . '/../../templates/html/case.php';
 		return ob_get_clean();
 	}
 
@@ -183,7 +183,7 @@ class CaseCapaciUI
 		$disabled = $active ? '' : 'disabled';
 
 		ob_start();
-		require __DIR__ . '/../../public/html/case.php';
+		require __DIR__ . '/../../templates/html/case.php';
 		return ob_get_clean();
 	}
 }

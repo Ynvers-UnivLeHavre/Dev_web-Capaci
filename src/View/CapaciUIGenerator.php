@@ -19,7 +19,7 @@ class CapaciUIGenerator
 	{
 		extract($vars);
 		ob_start();
-		require __DIR__ . '/../../public/html/' . $templateName . '.php';
+		require __DIR__ . '/../../templates/html/' . $templateName . '.php';
 		return ob_get_clean();
 	}
 
@@ -37,11 +37,11 @@ class CapaciUIGenerator
 	/**
 	 * Page du salon de jeu (Home)
 	 */
-	public static function genererPageHome(array $enAttente, array $enCours, array $terminees, string $pseudoJoueur): string
+	public static function genererPageHome(string $erreurJoin, array $enCours, array $terminees, string $pseudoJoueur): string
 	{
 		return self::renderTemplate('home', [
 			'titre' => 'Salon de jeu - ' . htmlspecialchars($pseudoJoueur),
-			'enAttente' => $enAttente,
+			'erreurJoin' => $erreurJoin,
 			'enCours' => $enCours,
 			'terminees' => $terminees,
 			'pseudoJoueur' => $pseudoJoueur
@@ -69,7 +69,7 @@ class CapaciUIGenerator
 	/**
 	 * Page 1: Début du tour - Sélection de la pièce.
 	 */
-	public static function genererPageDebutTour(PartieCapaci $partie, int $autoRefresh = 0): string
+	public static function genererPageDebutTour(PartieCapaci $partie, int $autoRefresh = 0, string $pseudoJoueur = ""): string
 	{
 		$joueurActif = $partie->getJoueurActif();
 		$nomJoueur = htmlspecialchars($joueurActif->getPseudo());
@@ -90,7 +90,8 @@ class CapaciUIGenerator
 			'couleurJoueur' => $couleurJoueur,
 			'id_partie' => $_GET['id'] ?? 0,
 			'plateauHtml' => $plateauHtml,
-			'autoRefresh' => $autoRefresh
+			'autoRefresh' => $autoRefresh,
+			'pseudoJoueur' => $pseudoJoueur
 		]);
 	}
 
@@ -150,15 +151,16 @@ class CapaciUIGenerator
 	/**
 	 * Page 4: Victoire.
 	 */
-	public static function genererPageVictoire(PartieCapaci $partie, Joueur $gagnant): string
+	public static function genererPageVictoire(PartieCapaci $partie, Joueur $gagnant, bool $isWinner): string
 	{
 		$context = ['phase' => CaseCapaciUI::PHASE_VICTOIRE, 'joueurActif' => $partie->getJoueurActif()];
 		$plateauHtml = self::genererPlateauHTML($partie, $context);
 
 		return self::renderTemplate('victoire', [
-			'titre' => 'Victoire !',
+			'titre' => $isWinner ? 'Victoire !' : 'Défaite...',
 			'nomGagnant' => $gagnant->getPseudo(),
-			'plateauHtml' => $plateauHtml
+			'plateauHtml' => $plateauHtml,
+			'isWinner' => $isWinner
 		]);
 	}
 }

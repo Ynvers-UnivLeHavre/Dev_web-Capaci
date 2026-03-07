@@ -193,7 +193,26 @@ class PlateauCapaci implements JsonSerializable
 					if (isset($data['grille'][$r][$c])) {
 						$pData = $data['grille'][$r][$c];
 						if ($pData !== null) {
-							$plateau->setPiece($r, $c, PieceCapaci::jsonDeSerialize($pData));
+							// Reconstruct piece properly based on type and color
+							// because PieceCapaci class has private constructor
+							$color = $pData['couleur'];
+							$type = $pData['type'];
+
+							if ($color === Joueur::WHITE) {
+								$piece = match ($type) {
+									PieceCapaci::PIERRE => PieceCapaci::initWhitePierre(),
+									PieceCapaci::FEUILLE => PieceCapaci::initWhiteFeuille(),
+									default => PieceCapaci::initWhiteCiseaux(),
+								};
+							} else {
+								$piece = match ($type) {
+									PieceCapaci::PIERRE => PieceCapaci::initBlackPierre(),
+									PieceCapaci::FEUILLE => PieceCapaci::initBlackFeuille(),
+									default => PieceCapaci::initBlackCiseaux(),
+								};
+							}
+
+							$plateau->setPiece($r, $c, $piece);
 						} else {
 							$plateau->setPiece($r, $c, null);
 						}
